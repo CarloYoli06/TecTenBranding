@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TecTen — Propuesta de Identidad y Branding</title>
+  <meta name="description" content="Brand Book y Pitch Deck interactivo de TecTen: seguridad inteligente hoy, soluciones TI integrales mañana." />
+
+  <!-- Tipografías geométricas y limpias desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            tecten: {
+              carbon: '#1E2225',
+              slate: '#111827',
+              blue: '#0553F8',
+              sky: '#02AFFE',
+              cyan: '#06E3FB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Cuadrícula de transparencia para evaluación de contraste y canal alfa */
+    .bg-checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Integración limpia de logos con fondo blanco sobre superficies claras */
+    .logo-blend-light {
+      mix-blend-mode: multiply;
+    }
+
+    /* Simulación de versión negativa (tinta blanca + acento azul) sobre prendas/fondos oscuros */
+    .logo-negative-jpeg {
+      filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.05);
+      mix-blend-mode: screen;
+    }
+
+    .logo-negative-png {
+      filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.05);
+    }
+
+    /* Filtro monocromático / escala de grises para pruebas de sellos y documentos B/N */
+    .logo-grayscale {
+      filter: grayscale(100%) contrast(1.2);
+    }
+
+    .logo-grayscale-negative-jpeg {
+      filter: grayscale(100%) invert(1) contrast(1.2);
+      mix-blend-mode: screen;
+    }
+
+    .logo-grayscale-negative-png {
+      filter: grayscale(100%) invert(1) contrast(1.2);
+    }
+
+    /* Transiciones sutiles */
+    .logo-img-transition {
+      transition: filter 200ms ease, transform 220ms ease, opacity 200ms ease;
+    }
+
+    /* Textura sutil de chasis metálico para el mockup de DVR */
+    .dvr-surface {
+      background-color: #161a1f;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-tecten-blue selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR FIJA                                                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Identificador de marca -->
+      <a href="#inicio" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-tecten-carbon text-white font-display font-extrabold text-sm tracking-tight">
+          T<span class="text-tecten-sky">T</span>
+        </span>
+        <div class="flex items-baseline gap-2">
+          <span class="font-display font-bold text-lg tracking-tight text-tecten-carbon">TecTen</span>
+          <span class="hidden sm:inline-block text-[11px] font-mono font-medium uppercase tracking-wider text-slate-500 border border-slate-200 rounded-full px-2 py-0.5">
+            Brand Book
+          </span>
+        </div>
+      </a>
+
+      <!-- Navegación Desktop -->
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#adn" class="hover:text-tecten-carbon transition-colors">ADN</a>
+        <a href="#roadmap" class="hover:text-tecten-carbon transition-colors">Roadmap</a>
+        <a href="#logos" class="hover:text-tecten-carbon transition-colors">Logos</a>
+        <a href="#aplicaciones" class="hover:text-tecten-carbon transition-colors">Aplicaciones</a>
+        <a href="#sistema" class="hover:text-tecten-carbon transition-colors">Sistema Visual</a>
+      </nav>
+
+      <!-- Indicador de propuesta activa + Botón menú móvil -->
+      <div class="flex items-center gap-3">
+        <a href="#aplicaciones" class="hidden sm:inline-flex items-center gap-2 text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+          <span class="w-2 h-2 rounded-full bg-tecten-blue"></span>
+          <span id="nav-active-logo">Propuesta 04</span>
+        </a>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Abrir menú de navegación"
+          aria-expanded="false"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Móvil desplegable -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <a href="#adn" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">ADN de la Empresa</a>
+      <a href="#roadmap" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Roadmap de Crecimiento</a>
+      <a href="#logos" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Galería de Logos</a>
+      <a href="#aplicaciones" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Simulador de Aplicaciones</a>
+      <a href="#sistema" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Sistema Visual</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- 1. HERO / PORTADA EJECUTIVA                                           -->
+    <!-- ===================================================================== -->
+    <section id="inicio" class="pt-16 pb-20 sm:pt-24 sm:pb-28 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-xs font-mono uppercase tracking-wider text-slate-600 mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-tecten-blue"></span>
+            Presentación Ejecutiva · Identidad de Marca
+          </div>
+
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-tecten-carbon leading-[1.08]">
+            TecTen — Propuesta de Identidad y Branding
+          </h1>
+
+          <p class="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl">
+            <strong class="font-semibold text-tecten-carbon">Seguridad inteligente hoy, soluciones TI integrales mañana.</strong>
+            Construimos una marca limpia, confiable y actual que proyecta <em>«Tecnología al 10»</em> desde la primera instalación en campo hasta el soporte empresarial.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-3.5">
+            <a href="#logos" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-tecten-carbon hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
+              Evaluar propuestas de logo
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <a href="#adn" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-tecten-carbon text-sm font-semibold transition-colors">
+              Conocer el ADN de TecTen
+            </a>
+          </div>
+        </div>
+
+        <!-- Resumen ejecutivo en 3 columnas -->
+        <div class="mt-16 pt-10 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-400">Concepto Verbal</p>
+            <p class="mt-1.5 font-display font-bold text-lg text-tecten-carbon">Tecnología al 10</p>
+            <p class="mt-1 text-sm text-slate-600">Excelencia operativa, orden en cada instalación y soluciones sin complicaciones.</p>
+          </div>
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-400">Enfoque Comercial</p>
+            <p class="mt-1.5 font-display font-bold text-lg text-tecten-carbon">De CCTV local a TI integral</p>
+            <p class="mt-1 text-sm text-slate-600">Arranque ágil en hogares y negocios con identidad lista para escalar a empresas.</p>
+          </div>
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-400">Contenido de este Deck</p>
+            <p class="mt-1.5 font-display font-bold text-lg text-tecten-carbon">4 Logos + Simulador en vivo</p>
+            <p class="mt-1 text-sm text-slate-600">Comparativa interactiva, mockups reales de aplicación y guía rápida de estilo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ADN DE LA EMPRESA (IDENTIDAD CORPORATIVA)                          -->
+    <!-- ===================================================================== -->
+    <section id="adn" class="py-20 sm:py-24 bg-slate-50 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">01 / Identidad Corporativa</p>
+          <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl tracking-tight text-tecten-carbon">
+            ADN de la Empresa
+          </h2>
+          <p class="mt-3 text-slate-600 leading-relaxed">
+            No somos una empresa de seguridad tradicional con estética anticuada. Somos ingenieros en sistemas construyendo un estándar moderno de servicio técnico y tecnología aplicada.
+          </p>
+        </div>
+
+        <!-- Misión, Visión y Motivación -->
+        <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <article class="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-tecten-blue flex items-center justify-center mb-5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-lg text-tecten-carbon">Misión</h3>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                Brindar instalaciones de videovigilancia y soporte tecnológico con criterio real de ingeniería para hogares y negocios locales: trabajo limpio, tiempos cumplidos y acompañamiento cercano, sin tecnicismos innecesarios.
+              </p>
+            </div>
+            <p class="mt-6 pt-4 border-t border-slate-100 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Qué resolvemos hoy
+            </p>
+          </article>
+
+          <article class="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-tecten-blue flex items-center justify-center mb-5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-lg text-tecten-carbon">Visión</h3>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                Convertirnos en el aliado tecnológico de referencia en nuestra región, evolucionando desde sistemas CCTV de alta confiabilidad hacia infraestructura de redes, mantenimiento preventivo y soluciones TI gestionadas para empresas.
+              </p>
+            </div>
+            <p class="mt-6 pt-4 border-t border-slate-100 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Hacia dónde escalamos
+            </p>
+          </article>
+
+          <article class="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-tecten-blue flex items-center justify-center mb-5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-lg text-tecten-carbon">Por qué existimos</h3>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                El servicio técnico tradicional suele ser lento, desordenado y poco transparente. Existimos para romper ese estándar: demostrar que una instalación impecable, rápida y bien documentada transforma la confianza del cliente desde el día uno.
+              </p>
+            </div>
+            <p class="mt-6 pt-4 border-t border-slate-100 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Nuestra motivación
+            </p>
+          </article>
+        </div>
+
+        <!-- 4 Valores Clave -->
+        <div class="mt-10">
+          <p class="font-mono text-xs uppercase tracking-wider text-slate-500 mb-4">Pilares y Valores Clave</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-tecten-carbon">Claridad</span>
+                <span class="font-mono text-xs text-tecten-blue">01</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                Cotizaciones transparentes, cableado limpio y comunicación directa sin letra chica.
+              </p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-tecten-carbon">Precisión</span>
+                <span class="font-mono text-xs text-tecten-blue">02</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                Criterio de ingeniería en cada ángulo de cámara, conector ponchado y ajuste de red.
+              </p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-tecten-carbon">Innovación</span>
+                <span class="font-mono text-xs text-tecten-blue">03</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                Equipos vigentes, visualización móvil fluida y arquitectura pensada para crecer.
+              </p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-tecten-carbon">Confianza</span>
+                <span class="font-mono text-xs text-tecten-blue">04</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                Puntualidad, garantía real post-instalación y respaldo humano cuando más importa.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roadmap de Crecimiento -->
+        <div id="roadmap" class="mt-16 pt-14 border-t border-slate-200 scroll-mt-20">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">Visión de Escala</p>
+              <h3 class="mt-1.5 font-display font-bold text-2xl sm:text-3xl text-tecten-carbon">
+                Roadmap de Crecimiento en 3 Fases
+              </h3>
+            </div>
+            <p class="text-sm text-slate-500 max-w-md">
+              La marca debe nacer fuerte en campo, pero sin encasillarse únicamente en cámaras.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            <!-- Fase 1 -->
+            <div class="bg-white border-2 border-tecten-blue rounded-2xl p-6 relative">
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-tecten-blue font-mono text-xs font-semibold">
+                  FASE 01 · HOY
+                </span>
+                <span class="text-xs font-medium text-slate-400">Tracción inicial</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-tecten-carbon">CCTV y Seguridad Local</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Instalación profesional de cámaras en hogares y comercios locales, configuración móvil, grabación segura y acabados estéticos.
+              </p>
+              <ul class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-tecten-blue"></span>Venta directa y referidos locales</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-tecten-blue"></span>Cámaras Wi-Fi, IP y kits DVR/NVR</li>
+              </ul>
+            </div>
+
+            <!-- Fase 2 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                  FASE 02 · EXPANSIÓN
+                </span>
+                <span class="text-xs font-medium text-slate-400">Infraestructura</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-tecten-carbon">Redes, Cableado y Mantenimiento</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Aprovechamos la base de clientes para ofrecer cableado estructurado, optimización Wi-Fi empresarial y mantenimiento preventivo de equipos.
+              </p>
+              <ul class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Redes estables y gabinetes ordenados</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Mantenimiento a cómputo y enlaces</li>
+              </ul>
+            </div>
+
+            <!-- Fase 3 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                  FASE 03 · EMPRESAS
+                </span>
+                <span class="text-xs font-medium text-slate-400">Ingresos recurrentes</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-tecten-carbon">Soporte TI Gestionado</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                Pólizas mensuales de soporte TI, administración de redes, respaldos, ciberseguridad básica y soluciones tecnológicas a medida para PyMEs.
+              </p>
+              <ul class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Contratos recurrentes B2B</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Consultoría e integración a medida</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. GALERÍA COMPARATIVA DE LOGOS (SECCIÓN INTERACTIVA PRINCIPAL)       -->
+    <!-- ===================================================================== -->
+    <section id="logos" class="py-20 sm:py-24 bg-white border-b border-slate-200 scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">02 / Exploración Gráfica</p>
+            <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl tracking-tight text-tecten-carbon">
+              Galería Comparativa de Logos
+            </h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">
+              Las 4 propuestas parten de una base tipográfica geométrica sólida y convierten la segunda <strong>«T»</strong> en el símbolo distintivo de TecTen. Evalúa contraste, monocromía y selecciona una propuesta para actualizar todos los mockups.
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra de controles interactivos -->
+        <div class="mt-8 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Selector de fondo -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-500 mr-1">Fondo:</span>
+            <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200" role="group" aria-label="Selector de fondo de logos">
+              <button type="button" data-bg="white" class="bg-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-tecten-carbon text-white">
+                Blanco
+              </button>
+              <button type="button" data-bg="dark" class="bg-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-slate-600 hover:text-tecten-carbon">
+                Oscuro (#111827)
+              </button>
+              <button type="button" data-bg="checker" class="bg-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-slate-600 hover:text-tecten-carbon">
+                Transparencia
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros de prueba (Monocromático y Negativo para fondo oscuro) -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="toggle-grayscale"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-slate-300 transition-colors"
+            >
+              <span class="w-3.5 h-3.5 rounded-full border border-slate-400 bg-slate-200 inline-block"></span>
+              Escala de grises
+            </button>
+
+            <button
+              id="toggle-negative"
+              type="button"
+              aria-pressed="false"
+              title="Simula tinta clara sobre fondos oscuros"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-slate-300 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              Simular negativo
+            </button>
+          </div>
+        </div>
+
+        <!-- Nota técnica sutil sobre fondos oscuros -->
+        <p id="transparency-hint" class="hidden mt-3 text-xs text-slate-500 flex items-center gap-2">
+          <svg class="w-4 h-4 text-tecten-blue shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Las 4 propuestas están recortadas en formato <strong>PNG transparente</strong>. Sobre fondo oscuro puedes activar <strong>Simular negativo</strong> para evaluar cómo lucen en tinta clara.</span>
+        </p>
+
+        <!-- Contenedor dinámico de tarjetas de logos -->
+        <div id="logo-gallery-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Renderizado dinámicamente por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SIMULADOR DE APLICACIONES Y MOCKUPS                                -->
+    <!-- ===================================================================== -->
+    <section id="aplicaciones" class="py-20 sm:py-24 bg-slate-50 border-b border-slate-200 scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">03 / Pruebas en Contexto Real</p>
+            <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl tracking-tight text-tecten-carbon">
+              Simulador de Aplicaciones y Mockups
+            </h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">
+              Visualiza al instante cómo responde el logotipo seleccionado en los puntos de contacto reales con nuestros clientes: redes, tarjeta, uniforme de campo y equipos instalados.
+            </p>
+          </div>
+
+          <!-- Selector rápido de propuesta activa -->
+          <div class="flex flex-col items-start lg:items-end gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Cambiar propuesta en vivo:</span>
+            <div id="mockup-quick-switcher" class="inline-flex flex-wrap gap-1.5">
+              <!-- Renderizado por JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 2x2 de Mockups -->
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- MOCKUP 1: ÍCONO / AVATAR & FAVICON -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-carbon">Ícono, Avatares y Favicon</h3>
+                  <p class="text-xs text-slate-500">Prueba de recorte circular y legibilidad en micro-formatos</p>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 uppercase">Digital</span>
+              </div>
+
+              <div class="space-y-4">
+                <!-- WhatsApp Business -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-3">WhatsApp Business</p>
+                  <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
+                    <div class="relative shrink-0">
+                      <div class="w-12 h-12 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1.5">
+                        <img class="mockup-logo-img w-full h-full object-contain logo-blend-light" alt="Avatar WhatsApp TecTen" />
+                      </div>
+                      <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-sm text-tecten-carbon truncate">TecTen · Seguridad &amp; TI</span>
+                        <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                      </div>
+                      <p class="text-xs text-slate-500 truncate">Cuenta de empresa · Responde en minutos</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Instagram + Favicon en 2 columnas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <!-- Instagram -->
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-full p-[2px] border-2 border-tecten-blue shrink-0 bg-white">
+                      <div class="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center p-1.5">
+                        <img class="mockup-logo-img w-full h-full object-contain logo-blend-light" alt="Avatar Instagram TecTen" />
+                      </div>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Instagram</p>
+                      <p class="font-semibold text-sm text-tecten-carbon truncate">@tecten.tech</p>
+                      <p class="text-[11px] text-slate-500">CCTV · Redes · TI</p>
+                    </div>
+                  </div>
+
+                  <!-- Browser Favicon -->
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-center">
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-2">Favicon de Navegador</p>
+                    <div class="bg-slate-200/80 rounded-t-lg pt-1.5 px-2">
+                      <div class="bg-white rounded-t-md px-2.5 py-1.5 flex items-center gap-2 border-t border-x border-slate-200 max-w-[190px]">
+                        <div class="w-4 h-4 rounded-sm bg-white flex items-center justify-center overflow-hidden shrink-0">
+                          <img class="mockup-logo-img w-full h-full object-contain" alt="Favicon TecTen" />
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-700 truncate">TecTen — Inicio</span>
+                      </div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-b-lg px-2.5 py-1 text-[10px] font-mono text-slate-400 truncate">
+                      https://tecten.mx
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOCKUP 2: TARJETA DE PRESENTACIÓN -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-carbon">Tarjeta de Presentación</h3>
+                  <p class="text-xs text-slate-500">Vista frontal minimalista para prospección en calle y visitas</p>
+                </div>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-medium">
+                  <button type="button" id="card-light-btn" class="px-2.5 py-1 rounded-md bg-white text-tecten-carbon shadow-sm">Clara</button>
+                  <button type="button" id="card-dark-btn" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-tecten-carbon">Oscura</button>
+                </div>
+              </div>
+
+              <!-- Contenedor de la tarjeta (ratio 3.5 : 2) -->
+              <div class="flex items-center justify-center py-2">
+                <div id="business-card" class="w-full max-w-md aspect-[1.75/1] rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-7 flex flex-col justify-between transition-colors duration-200 relative overflow-hidden">
+                  <!-- Línea superior de acento limpia -->
+                  <div class="absolute top-0 left-0 right-0 h-1 bg-tecten-blue"></div>
+
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="h-7 sm:h-8 w-36 flex items-center">
+                      <img id="card-logo-img" class="mockup-logo-img max-h-full max-w-full object-contain object-left" alt="Logo en tarjeta de presentación" />
+                    </div>
+                    <span id="card-badge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-slate-200 text-slate-500">
+                      CCTV &amp; TI
+                    </span>
+                  </div>
+
+                  <div class="flex items-end justify-between gap-4 pt-4 border-t border-slate-200/80" id="card-divider">
+                    <div>
+                      <p id="card-name" class="font-display font-bold text-sm sm:text-base text-tecten-carbon">Ing. Alejandro Morales</p>
+                      <p id="card-role" class="text-[11px] sm:text-xs text-slate-500">Instalación CCTV &amp; Soporte TI</p>
+                    </div>
+                    <div id="card-contact" class="text-right font-mono text-[10px] sm:text-[11px] text-slate-600 space-y-0.5">
+                      <p>+52 662 000 1010</p>
+                      <p>hola@tecten.mx</p>
+                      <p class="text-tecten-blue font-medium">tecten.mx</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 text-[11px] text-slate-400">
+              Formato estándar 9 × 5 cm · Papel couché mate 350g con barniz a registro sobre el acento azul.
+            </p>
+          </div>
+
+          <!-- MOCKUP 3: UNIFORME / POLO DE INSTALADOR -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-carbon">Uniforme / Polo de Instalador</h3>
+                  <p class="text-xs text-slate-500">Simulación de bordado o vinil textil en pecho izquierdo</p>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 uppercase">Campo</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <!-- Polo Negra -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center">
+                  <div class="relative w-full max-w-[210px] aspect-square flex items-center justify-center">
+                    <!-- Silueta minimalista Polo Negra -->
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" aria-label="Camisa polo negra">
+                      <!-- Cuerpo y mangas -->
+                      <path d="M70 32 L28 54 L10 102 L44 114 L52 88 L52 204 L168 204 L168 88 L176 114 L210 102 L192 54 L150 32 L132 44 L88 44 Z" fill="#18181B" stroke="#27272A" stroke-width="2" stroke-linejoin="round" />
+                      <!-- Cuello polo -->
+                      <path d="M74 32 L110 64 L146 32 L134 24 L110 40 L86 24 Z" fill="#27272A" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" />
+                      <!-- Tapeta botones -->
+                      <rect x="105" y="54" width="10" height="34" rx="2" fill="#27272A" />
+                      <circle cx="110" cy="65" r="1.8" fill="#52525B" />
+                      <circle cx="110" cy="77" r="1.8" fill="#52525B" />
+                    </svg>
+                    <!-- Logo en pecho izquierdo (contenido dentro del torso) -->
+                    <div class="absolute top-[37%] left-[54.5%] w-[18.5%] h-[10%] flex items-center justify-center pointer-events-none">
+                      <img id="polo-dark-logo" class="mockup-logo-img max-w-full max-h-full object-contain" alt="Logo en polo negra" />
+                    </div>
+                  </div>
+                  <p class="mt-2 text-xs font-semibold text-tecten-carbon">Polo Negra</p>
+                  <p class="text-[11px] text-slate-500">Instalación y campo</p>
+                </div>
+
+                <!-- Polo Blanca -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center">
+                  <div class="relative w-full max-w-[210px] aspect-square flex items-center justify-center">
+                    <!-- Silueta minimalista Polo Blanca -->
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" aria-label="Camisa polo blanca">
+                      <path d="M70 32 L28 54 L10 102 L44 114 L52 88 L52 204 L168 204 L168 88 L176 114 L210 102 L192 54 L150 32 L132 44 L88 44 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M74 32 L110 64 L146 32 L134 24 L110 40 L86 24 Z" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" stroke-linejoin="round" />
+                      <rect x="105" y="54" width="10" height="34" rx="2" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
+                      <circle cx="110" cy="65" r="1.8" fill="#94A3B8" />
+                      <circle cx="110" cy="77" r="1.8" fill="#94A3B8" />
+                    </svg>
+                    <!-- Logo en pecho izquierdo (contenido dentro del torso) -->
+                    <div class="absolute top-[37%] left-[54.5%] w-[18.5%] h-[10%] flex items-center justify-center pointer-events-none">
+                      <img class="mockup-logo-img max-w-full max-h-full object-contain" alt="Logo en polo blanca" />
+                    </div>
+                  </div>
+                  <p class="mt-2 text-xs font-semibold text-tecten-carbon">Polo Blanca</p>
+                  <p class="text-[11px] text-slate-500">Visitas comerciales</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOCKUP 4: ETIQUETA DE EQUIPO / STICKER DVR -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-carbon">Etiqueta de Equipo / Sticker</h3>
+                  <p class="text-xs text-slate-500">Calcomanía de garantía y soporte pegada a DVR, NVR o gabinete</p>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 uppercase">Hardware</span>
+              </div>
+
+              <!-- Chasis DVR minimalista -->
+              <div class="dvr-surface rounded-2xl p-5 sm:p-6 border border-slate-800 relative">
+                <!-- Detalles frontales del equipo DVR -->
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-4 pb-3 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>PWR</span>
+                    <span class="w-2 h-2 rounded-full bg-tecten-sky ml-2"></span>
+                    <span>NET</span>
+                    <span class="w-2 h-2 rounded-full bg-slate-600 ml-2"></span>
+                    <span>HDD</span>
+                  </div>
+                  <span class="tracking-widest text-slate-500">NVR-8CH · 4K</span>
+                </div>
+
+                <!-- Sticker adhesivo blanco pegado sobre el equipo -->
+                <div class="bg-white rounded-xl p-4 shadow-md border border-slate-200 max-w-sm mx-auto">
+                  <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div class="h-6 w-28 flex items-center">
+                      <img class="mockup-logo-img max-h-full max-w-full object-contain object-left" alt="Logo en sticker de equipo" />
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-tecten-blue font-mono text-[10px] font-semibold">
+                      GARANTÍA ACTIVA
+                    </span>
+                  </div>
+
+                  <div class="mt-3 flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <p class="text-[11px] font-semibold text-tecten-carbon">Instalado y configurado por TecTen</p>
+                      <p class="font-mono text-[10px] text-slate-500">SOPORTE DIRECTO: +52 662 000 1010</p>
+                      <p class="font-mono text-[10px] text-slate-400">FOLIO: TT-2026-041 · RED LOCAL</p>
+                    </div>
+
+                    <!-- Mini QR decorativo en SVG -->
+                    <div class="w-12 h-12 shrink-0 p-1 border border-slate-200 rounded-lg bg-white" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" class="w-full h-full text-tecten-carbon" fill="currentColor">
+                        <rect x="2" y="2" width="7" height="7" rx="1" />
+                        <rect x="4" y="4" width="3" height="3" fill="#fff" />
+                        <rect x="15" y="2" width="7" height="7" rx="1" />
+                        <rect x="17" y="4" width="3" height="3" fill="#fff" />
+                        <rect x="2" y="15" width="7" height="7" rx="1" />
+                        <rect x="4" y="17" width="3" height="3" fill="#fff" />
+                        <rect x="11" y="11" width="3" height="3" />
+                        <rect x="16" y="12" width="2" height="2" />
+                        <rect x="20" y="12" width="2" height="4" />
+                        <rect x="12" y="16" width="3" height="2" />
+                        <rect x="17" y="17" width="5" height="5" rx="0.5" />
+                        <rect x="19" y="19" width="1.5" height="1.5" fill="#fff" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 text-[11px] text-slate-400">
+              Vinil adhesivo laminado mate (7 × 4 cm) · Cada equipo instalado se convierte en un punto de recompra.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. SISTEMA DE BRANDING (GUÍA RÁPIDA)                                  -->
+    <!-- ===================================================================== -->
+    <section id="sistema" class="py-20 sm:py-24 bg-white scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">04 / Guía Rápida de Estilo</p>
+          <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl tracking-tight text-tecten-carbon">
+            Sistema de Branding
+          </h2>
+          <p class="mt-3 text-slate-600 leading-relaxed">
+            Lineamientos prácticos extraídos directamente de los logotipos para mantener coherencia en cotizaciones, redes sociales, señalética y propuestas comerciales.
+          </p>
+        </div>
+
+        <!-- PALETA DE COLORES -->
+        <div class="mt-12">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+            <h3 class="font-display font-bold text-xl text-tecten-carbon">Paleta de Colores</h3>
+            <span class="text-xs text-slate-500">Haz clic en cualquier tarjeta para copiar su código HEX</span>
+          </div>
+
+          <div id="color-palette-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+
+        <!-- TIPOGRAFÍA Y TONO DE VOZ -->
+        <div class="mt-16 pt-14 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <!-- Tipografía recomendada (7 cols) -->
+          <div class="lg:col-span-7">
+            <h3 class="font-display font-bold text-xl text-tecten-carbon">Tipografía Recomendada</h3>
+            <p class="mt-1.5 text-sm text-slate-600">
+              Combinación geométrica de alta legibilidad gratuita en Google Fonts, lista para presentaciones, PDFs y redes.
+            </p>
+
+            <div class="mt-6 space-y-4">
+              <!-- Muestra Display -->
+              <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+                  <span>TÍTULOS · Plus Jakarta Sans (Bold / ExtraBold)</span>
+                  <span>H1 / H2</span>
+                </div>
+                <p class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-tecten-carbon">
+                  Seguridad clara. Tecnología al 10.
+                </p>
+              </div>
+
+              <!-- Muestra Subtítulos y Cuerpo -->
+              <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+                  <span>CUERPO Y COTIZACIONES · Inter (Regular / Medium)</span>
+                  <span>14px – 16px</span>
+                </div>
+                <p class="font-sans font-semibold text-base text-tecten-carbon">
+                  Propuesta técnica de instalación CCTV — 4 Cámaras 4K con acceso móvil
+                </p>
+                <p class="mt-1.5 font-sans text-sm text-slate-600 leading-relaxed">
+                  Incluye cableado estructurado oculto, configuración en teléfonos autorizados, pruebas de visión nocturna y garantía directa de 12 meses en mano de obra.
+                </p>
+              </div>
+
+              <!-- Muestra Monoespaciada -->
+              <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-mono text-slate-400 uppercase">DATOS TÉCNICOS · JetBrains Mono</p>
+                  <p class="mt-1 font-mono text-sm text-tecten-carbon">FOLIO #TT-2026-041 · IP 192.168.1.50 · #0553F8</p>
+                </div>
+                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Etiquetas y códigos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tono de Voz (5 cols) -->
+          <div class="lg:col-span-5">
+            <h3 class="font-display font-bold text-xl text-tecten-carbon">Tono de Voz</h3>
+            <p class="mt-1.5 text-sm text-slate-600">
+              3 reglas prácticas de cómo le habla TecTen a un vecino, a un dueño de negocio o a un gerente.
+            </p>
+
+            <div class="mt-6 space-y-4">
+              <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-blue-50 text-tecten-blue font-mono text-xs font-bold flex items-center justify-center">1</span>
+                  <h4 class="font-display font-bold text-sm text-tecten-carbon">Directo, nunca críptico</h4>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                  Traducimos la ingeniería a beneficios concretos: en lugar de abrumar con protocolos, explicamos que <em>«ves tu negocio desde el celular en dos segundos»</em>.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-blue-50 text-tecten-blue font-mono text-xs font-bold flex items-center justify-center">2</span>
+                  <h4 class="font-display font-bold text-sm text-tecten-carbon">Cercano, pero riguroso</h4>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                  Hablamos con frescura y calidez local, respaldados siempre por puntualidad, presupuestos por escrito y un trabajo limpio en cada visita.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-blue-50 text-tecten-blue font-mono text-xs font-bold flex items-center justify-center">3</span>
+                  <h4 class="font-display font-bold text-sm text-tecten-carbon">Tranquilidad, no miedo</h4>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                  Nos alejamos del discurso alarmista de la seguridad tradicional. Comunicamos control, orden, modernidad y tecnología que responde al 10.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER EJECUTIVO                                                      -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-50 border-t border-slate-200 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-tecten-carbon text-white font-display font-bold text-[11px]">
+          T<span class="text-tecten-sky">T</span>
+        </span>
+        <span><strong class="text-tecten-carbon">TecTen</strong> · Brand Book &amp; Pitch Deck Interactivo</span>
+      </div>
+      <a href="#inicio" class="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-tecten-carbon transition-colors">
+        Volver arriba
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE ZOOM DE LOGOS                                                -->
+  <!-- ===================================================================== -->
+  <div
+    id="zoom-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+  >
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden border border-slate-200 shadow-2xl flex flex-col max-h-[92vh]">
+      <!-- Encabezado Modal -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p id="modal-subtitle" class="font-mono text-[11px] uppercase tracking-wider text-tecten-blue font-semibold">Propuesta</p>
+          <h3 id="modal-title" class="font-display font-bold text-lg text-tecten-carbon truncate">Nombre</h3>
+        </div>
+        <button
+          id="modal-close-btn"
+          type="button"
+          aria-label="Cerrar vista ampliada"
+          class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Escenario ampliado -->
+      <div id="modal-stage" class="relative flex-1 min-h-[260px] sm:min-h-[380px] flex items-center justify-center p-8 sm:p-14 transition-colors">
+        <img id="modal-img" src="" alt="Vista ampliada del logotipo" class="max-h-[320px] sm:max-h-[400px] max-w-full object-contain logo-img-transition" />
+
+        <!-- Controles Prev / Next -->
+        <button id="modal-prev-btn" type="button" aria-label="Propuesta anterior" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-700 shadow-sm flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button id="modal-next-btn" type="button" aria-label="Propuesta siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-700 shadow-sm flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-slate-600">
+          <span id="modal-meta" class="font-mono text-[11px] text-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="modal-select-btn" type="button" class="px-4 py-2 rounded-xl bg-tecten-blue hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+            Usar en simulador de mockups
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICACIÓN TOAST (COPIA DE HEX Y ACCIONES)                          -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
+  >
+    <div class="bg-tecten-carbon text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+      <span id="toast-dot" class="w-3 h-3 rounded-full border border-white/30 shrink-0"></span>
+      <span id="toast-message">Copiado al portapapeles</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA INTERACTIVA (VANILLA JS)                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. DATOS DE LOGOTIPOS (Inspeccionados en ./logos)
+      // =====================================================================
+      const LOGOS = [
+        {
+          id: 'prop-01',
+          code: 'Propuesta 01',
+          name: 'Trazo Dinámico',
+          shortName: '01 · Trazo Dinámico',
+          file: './logos/tecten-logo-01-trazo.png',
+          format: 'PNG Transparente',
+          dimensions: '1026 × 296 px',
+          hasTransparency: true,
+          colors: ['#222221', '#02AFFE'],
+          tags: ['Ágil y cercano', 'Alta legibilidad', 'Trazo gestual'],
+          analysis:
+            'Tipografía geométrica firme combinada con una «T» de trazo gestual continuo y veloz en azul cielo eléctrico. Proyecta rapidez de respuesta, cercanía humana y una estética tecnológica limpia que funciona excelente en cualquier tamaño.'
+        },
+        {
+          id: 'prop-02',
+          code: 'Propuesta 02',
+          name: 'Lazo Cian',
+          shortName: '02 · Lazo Cian',
+          file: './logos/tecten-logo-02-lazo.png',
+          format: 'PNG Transparente',
+          dimensions: '1522 × 468 px',
+          hasTransparency: true,
+          colors: ['#1B1B1A', '#06E3FB'],
+          tags: ['Juvenil y fresco', 'Alto brillo', 'Trazo ligero'],
+          analysis:
+            'Propuesta más desenfadada y creativa: la segunda «T» se resuelve como un lazo caligráfico fino en cian vibrante sobre letras negro grafito. Rompe por completo con la rigidez de las empresas tradicionales de seguridad. Muy atractiva en redes sociales, aunque el grosor fino del lazo requerirá ajuste para bordados pequeños.'
+        },
+        {
+          id: 'prop-03',
+          code: 'Propuesta 03',
+          name: 'Cable RJ45 Orgánico',
+          shortName: '03 · Cable RJ45',
+          file: './logos/tecten-logo-03-rj45.png',
+          format: 'PNG Transparente',
+          dimensions: '2114 × 696 px',
+          hasTransparency: true,
+          colors: ['#22252C', '#0460FB'],
+          tags: ['100% Técnico', 'Narrativa directa', 'Redes y CCTV'],
+          analysis:
+            'Conecta de forma literal con el oficio: la «T» es un cable de red entrelazado en azul eléctrico que remata en un conector RJ45 reconocible al instante. Comunica redes, CCTV IP y cableado estructurado sin necesidad de subtítulos. Para íconos muy pequeños conviene simplificar los microdetalles del conector.'
+        },
+        {
+          id: 'prop-04',
+          code: 'Propuesta 04',
+          name: 'Conector Geométrico',
+          shortName: '04 · Conector Geométrico',
+          file: './logos/tecten-logo-04-conector.png',
+          format: 'PNG Transparente',
+          dimensions: '1830 × 493 px',
+          hasTransparency: true,
+          colors: ['#1E2225', '#0553F8'],
+          tags: ['Más escalable', 'Precisión técnica', 'Ideal uniformes'],
+          analysis:
+            'La opción más estructurada y equilibrada del sistema. La «T» adopta un trazo tubular simétrico con curvas geométricas que termina en un conector minimalista. Logra un balance impecable entre ingeniería moderna y versatilidad: funciona igual de bien en un sticker de DVR, una polo bordada o una presentación corporativa.'
+        }
+      ];
+
+      // =====================================================================
+      // 2. PALETA DE COLORES EXTRAÍDA DE LOS LOGOS
+      // =====================================================================
+      const PALETTE = [
+        { name: 'Negro Carbón', hex: '#1E2225', role: 'Tipografía principal y contraste', lightText: true },
+        { name: 'Pizarra Oscura', hex: '#111827', role: 'Fondos oscuros y uniformes', lightText: true },
+        { name: 'Azul Tech', hex: '#0553F8', role: 'Acento corporativo (Prop. 03 y 04)', lightText: true },
+        { name: 'Azul Cielo', hex: '#02AFFE', role: 'Acento dinámico (Prop. 01)', lightText: true },
+        { name: 'Cian Vibrante', hex: '#06E3FB', role: 'Acento digital alto brillo (Prop. 02)', lightText: false },
+        { name: 'Blanco Puro', hex: '#FFFFFF', role: 'Lienzo principal y aire visual', lightText: false, border: true },
+        { name: 'Gris Técnico', hex: '#64748B', role: 'Textos secundarios y fichas', lightText: true },
+        { name: 'Gris Superficie', hex: '#F1F5F9', role: 'Tarjetas, tablas y cotizaciones', lightText: false, border: true }
+      ];
+
+      // =====================================================================
+      // 3. ESTADO DE LA APLICACIÓN
+      // =====================================================================
+      const state = {
+        activeLogoId: 'prop-04', // Seleccionada por defecto (equilibrio CCTV -> TI)
+        galleryBg: 'white',      // 'white' | 'dark' | 'checker'
+        grayscale: false,
+        negative: false,
+        businessCardDark: false,
+        modalLogoIndex: null
+      };
+
+      // Referencias DOM
+      const galleryGrid = document.getElementById('logo-gallery-grid');
+      const quickSwitcher = document.getElementById('mockup-quick-switcher');
+      const paletteGrid = document.getElementById('color-palette-grid');
+      const navActiveLogo = document.getElementById('nav-active-logo');
+      const transparencyHint = document.getElementById('transparency-hint');
+
+      const bgButtons = document.querySelectorAll('.bg-toggle-btn');
+      const grayscaleBtn = document.getElementById('toggle-grayscale');
+      const negativeBtn = document.getElementById('toggle-negative');
+
+      const cardEl = document.getElementById('business-card');
+      const cardLightBtn = document.getElementById('card-light-btn');
+      const cardDarkBtn = document.getElementById('card-dark-btn');
+      const cardLogoImg = document.getElementById('card-logo-img');
+      const cardBadge = document.getElementById('card-badge');
+      const cardDivider = document.getElementById('card-divider');
+      const cardName = document.getElementById('card-name');
+      const cardRole = document.getElementById('card-role');
+      const cardContact = document.getElementById('card-contact');
+      const poloDarkLogo = document.getElementById('polo-dark-logo');
+
+      const modal = document.getElementById('zoom-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSubtitle = document.getElementById('modal-subtitle');
+      const modalStage = document.getElementById('modal-stage');
+      const modalImg = document.getElementById('modal-img');
+      const modalMeta = document.getElementById('modal-meta');
+      const modalSelectBtn = document.getElementById('modal-select-btn');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalPrevBtn = document.getElementById('modal-prev-btn');
+      const modalNextBtn = document.getElementById('modal-next-btn');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastDot = document.getElementById('toast-dot');
+      let toastTimer = null;
+
+      // =====================================================================
+      // 4. UTILIDADES
+      // =====================================================================
+      function getActiveLogo() {
+        return LOGOS.find((l) => l.id === state.activeLogoId) || LOGOS[0];
+      }
+
+      function getStageBgClass(bgMode) {
+        if (bgMode === 'dark') return 'bg-[#111827]';
+        if (bgMode === 'checker') return 'bg-checkerboard';
+        return 'bg-white';
+      }
+
+      function getImageFilterClass(logo) {
+        if (state.grayscale && state.negative) {
+          return logo.hasTransparency ? 'logo-grayscale-negative-png' : 'logo-grayscale-negative-jpeg';
+        }
+        if (state.grayscale) {
+          return 'logo-grayscale';
+        }
+        if (state.negative) {
+          return logo.hasTransparency ? 'logo-negative-png' : 'logo-negative-jpeg';
+        }
+        return '';
+      }
+
+      function showToast(message, dotColor = '#0553F8') {
+        toastMessage.textContent = message;
+        toastDot.style.backgroundColor = dotColor;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2200);
+      }
+
+      async function copyHex(hex) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(hex);
+          } else {
+            const temp = document.createElement('textarea');
+            temp.value = hex;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+          showToast(`Copiado ${hex} al portapapeles`, hex);
+        } catch (err) {
+          showToast(`Código: ${hex}`, hex);
+        }
+      }
+
+      // =====================================================================
+      // 5. RENDERIZADO DE GALERÍA DE LOGOS
+      // =====================================================================
+      function renderGallery() {
+        const bgClass = getStageBgClass(state.galleryBg);
+        transparencyHint.classList.toggle('hidden', state.galleryBg === 'white');
+
+        galleryGrid.innerHTML = LOGOS.map((logo, idx) => {
+          const isActive = logo.id === state.activeLogoId;
+          const filterClass = getImageFilterClass(logo);
+          const borderClass = isActive
+            ? 'border-tecten-blue ring-1 ring-tecten-blue'
+            : 'border-slate-200 hover:border-slate-300';
+
+          const swatchesHtml = logo.colors
+            .map(
+              (hex) => `
+              <button type="button" data-copy-hex="${hex}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700 transition-colors" title="Copiar ${hex}">
+                <span class="w-2.5 h-2.5 rounded-full border border-black/10" style="background:${hex}"></span>
+                ${hex}
+              </button>`
+            )
+            .join('');
+
+          const tagsHtml = logo.tags
+            .map(
+              (tag) =>
+                `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600">${tag}</span>`
+            )
+            .join('');
+
+          return `
+            <article class="bg-white rounded-2xl border ${borderClass} overflow-hidden flex flex-col justify-between transition-all">
+              <div>
+                <!-- Header de tarjeta -->
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-semibold text-tecten-blue">${logo.code}</span>
+                    <span class="text-slate-300">·</span>
+                    <span class="text-xs font-mono text-slate-400">${logo.format}</span>
+                  </div>
+                  ${
+                    isActive
+                      ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-tecten-blue text-[11px] font-semibold">
+                          <span class="w-1.5 h-1.5 rounded-full bg-tecten-blue"></span>
+                          Activa
+                        </span>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Escenario del Logo (clic para zoom) -->
+                <div
+                  data-zoom-index="${idx}"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Ampliar ${logo.code}: ${logo.name}"
+                  class="logo-stage group relative h-56 sm:h-64 ${bgClass} flex items-center justify-center p-8 cursor-zoom-in border-b border-slate-100 overflow-hidden transition-colors"
+                >
+                  <img
+                    src="${logo.file}"
+                    alt="Logotipo TecTen - ${logo.code}: ${logo.name}"
+                    class="max-h-24 sm:max-h-28 max-w-[78%] object-contain logo-img-transition group-hover:scale-[1.03] ${filterClass}"
+                  />
+                  <span class="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200 text-[11px] font-medium text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6" />
+                    </svg>
+                    Ampliar
+                  </span>
+                </div>
+
+                <!-- Análisis de diseño -->
+                <div class="p-5 sm:p-6">
+                  <div class="flex items-start justify-between gap-3">
+                    <h3 class="font-display font-bold text-lg text-tecten-carbon">${logo.name}</h3>
+                    <div class="flex items-center gap-1.5 shrink-0">${swatchesHtml}</div>
+                  </div>
+                  <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">${logo.analysis}</p>
+                  <div class="mt-4 flex flex-wrap gap-1.5">${tagsHtml}</div>
+                </div>
+              </div>
+
+              <!-- Acción seleccionar -->
+              <div class="px-5 pb-5 sm:px-6 sm:pb-6 pt-1">
+                <button
+                  type="button"
+                  data-select-logo="${logo.id}"
+                  class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
+                    isActive
+                      ? 'bg-tecten-blue text-white'
+                      : 'bg-slate-100 hover:bg-tecten-carbon hover:text-white text-slate-700'
+                  }"
+                >
+                  ${
+                    isActive
+                      ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> Seleccionada en el simulador`
+                      : 'Seleccionar para vistas previas'
+                  }
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // 6. ACTUALIZACIÓN DE MOCKUPS Y SELECTOR RÁPIDO
+      // =====================================================================
+      function renderMockups() {
+        const active = getActiveLogo();
+
+        // Actualizar indicador en navbar
+        navActiveLogo.textContent = active.code;
+
+        // Actualizar todas las imágenes de mockup
+        document.querySelectorAll('.mockup-logo-img').forEach((img) => {
+          img.src = active.file;
+        });
+
+        // Ajuste específico para Polo Negra (tinta clara + azul sobre prenda oscura)
+        poloDarkLogo.classList.remove('logo-negative-png', 'logo-negative-jpeg');
+        poloDarkLogo.classList.add(active.hasTransparency ? 'logo-negative-png' : 'logo-negative-jpeg');
+
+        // Ajuste de tarjeta de presentación (clara vs oscura)
+        applyBusinessCardTheme();
+
+        // Selector rápido sobre la sección de mockups
+        quickSwitcher.innerHTML = LOGOS.map((logo) => {
+          const isActive = logo.id === state.activeLogoId;
+          return `
+            <button
+              type="button"
+              data-select-logo="${logo.id}"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                isActive
+                  ? 'bg-tecten-carbon text-white border-tecten-carbon'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-tecten-carbon'
+              }"
+            >
+              ${logo.shortName}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function applyBusinessCardTheme() {
+        const active = getActiveLogo();
+        const dark = state.businessCardDark;
+
+        cardLogoImg.classList.remove('logo-blend-light', 'logo-negative-png', 'logo-negative-jpeg');
+
+        if (dark) {
+          cardEl.classList.remove('bg-white', 'border-slate-200');
+          cardEl.classList.add('bg-[#111827]', 'border-slate-800');
+          cardBadge.classList.remove('border-slate-200', 'text-slate-500');
+          cardBadge.classList.add('border-slate-700', 'text-slate-300');
+          cardDivider.classList.remove('border-slate-200/80');
+          cardDivider.classList.add('border-slate-800');
+          cardName.classList.remove('text-tecten-carbon');
+          cardName.classList.add('text-white');
+          cardRole.classList.remove('text-slate-500');
+          cardRole.classList.add('text-slate-400');
+          cardContact.classList.remove('text-slate-600');
+          cardContact.classList.add('text-slate-300');
+
+          cardLogoImg.classList.add(active.hasTransparency ? 'logo-negative-png' : 'logo-negative-jpeg');
+
+          cardDarkBtn.classList.add('bg-white', 'text-tecten-carbon', 'shadow-sm');
+          cardDarkBtn.classList.remove('text-slate-500');
+          cardLightBtn.classList.remove('bg-white', 'text-tecten-carbon', 'shadow-sm');
+          cardLightBtn.classList.add('text-slate-500');
+        } else {
+          cardEl.classList.add('bg-white', 'border-slate-200');
+          cardEl.classList.remove('bg-[#111827]', 'border-slate-800');
+          cardBadge.classList.add('border-slate-200', 'text-slate-500');
+          cardBadge.classList.remove('border-slate-700', 'text-slate-300');
+          cardDivider.classList.add('border-slate-200/80');
+          cardDivider.classList.remove('border-slate-800');
+          cardName.classList.add('text-tecten-carbon');
+          cardName.classList.remove('text-white');
+          cardRole.classList.add('text-slate-500');
+          cardRole.classList.remove('text-slate-400');
+          cardContact.classList.add('text-slate-600');
+          cardContact.classList.remove('text-slate-300');
+
+          cardLogoImg.classList.add('logo-blend-light');
+
+          cardLightBtn.classList.add('bg-white', 'text-tecten-carbon', 'shadow-sm');
+          cardLightBtn.classList.remove('text-slate-500');
+          cardDarkBtn.classList.remove('bg-white', 'text-tecten-carbon', 'shadow-sm');
+          cardDarkBtn.classList.add('text-slate-500');
+        }
+      }
+
+      // =====================================================================
+      // 7. RENDERIZADO DE PALETA DE COLORES
+      // =====================================================================
+      function renderPalette() {
+        paletteGrid.innerHTML = PALETTE.map(
+          (c) => `
+          <button
+            type="button"
+            data-copy-hex="${c.hex}"
+            class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all focus:outline-none focus:ring-2 focus:ring-tecten-blue"
+          >
+            <div class="h-24 w-full flex items-end justify-between p-3 ${c.border ? 'border-b border-slate-200' : ''}" style="background-color: ${c.hex}">
+              <span class="font-mono text-xs font-semibold ${c.lightText ? 'text-white' : 'text-tecten-carbon'}">
+                ${c.hex}
+              </span>
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                c.lightText ? 'bg-white/20 text-white' : 'bg-black/10 text-tecten-carbon'
+              }">
+                Copiar
+              </span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-carbon">${c.name}</p>
+              <p class="mt-0.5 text-[11px] text-slate-500 leading-snug">${c.role}</p>
+            </div>
+          </button>
+        `
+        ).join('');
+      }
+
+      // =====================================================================
+      // 8. MODAL DE ZOOM
+      // =====================================================================
+      function openModal(index) {
+        state.modalLogoIndex = index;
+        updateModalView();
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        state.modalLogoIndex = null;
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function updateModalView() {
+        if (state.modalLogoIndex === null) return;
+        const logo = LOGOS[state.modalLogoIndex];
+
+        modalSubtitle.textContent = `${logo.code} · ${logo.format}`;
+        modalTitle.textContent = logo.name;
+        modalImg.src = logo.file;
+        modalImg.alt = `Vista ampliada ${logo.code}: ${logo.name}`;
+        modalMeta.textContent = `${logo.dimensions} · Colores: ${logo.colors.join(' / ')}`;
+
+        modalStage.className = `relative flex-1 min-h-[260px] sm:min-h-[380px] flex items-center justify-center p-8 sm:p-14 transition-colors ${getStageBgClass(state.galleryBg)}`;
+        modalImg.className = `max-h-[320px] sm:max-h-[400px] max-w-full object-contain logo-img-transition ${getImageFilterClass(logo)}`;
+
+        const isActive = logo.id === state.activeLogoId;
+        modalSelectBtn.textContent = isActive ? '✓ Activa en el simulador' : 'Usar en simulador de mockups';
+      }
+
+      // =====================================================================
+      // 9. EVENTOS E INTERACCIONES
+      // =====================================================================
+      function selectLogo(id, notify = true) {
+        state.activeLogoId = id;
+        renderGallery();
+        renderMockups();
+        if (state.modalLogoIndex !== null) updateModalView();
+        if (notify) {
+          const logo = getActiveLogo();
+          showToast(`${logo.code} (${logo.name}) aplicada a los mockups`, logo.colors[1] || '#0553F8');
+        }
+      }
+
+      function updateFilterButtonsUI() {
+        grayscaleBtn.setAttribute('aria-pressed', String(state.grayscale));
+        grayscaleBtn.classList.toggle('bg-tecten-carbon', state.grayscale);
+        grayscaleBtn.classList.toggle('text-white', state.grayscale);
+        grayscaleBtn.classList.toggle('border-tecten-carbon', state.grayscale);
+        grayscaleBtn.classList.toggle('bg-white', !state.grayscale);
+        grayscaleBtn.classList.toggle('text-slate-700', !state.grayscale);
+
+        negativeBtn.setAttribute('aria-pressed', String(state.negative));
+        negativeBtn.classList.toggle('bg-tecten-carbon', state.negative);
+        negativeBtn.classList.toggle('text-white', state.negative);
+        negativeBtn.classList.toggle('border-tecten-carbon', state.negative);
+        negativeBtn.classList.toggle('bg-white', !state.negative);
+        negativeBtn.classList.toggle('text-slate-700', !state.negative);
+      }
+
+      // Selector de fondo en galería
+      bgButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.galleryBg = btn.dataset.bg;
+          bgButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-tecten-carbon', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+          renderGallery();
+        });
+      });
+
+      // Toggle escala de grises
+      grayscaleBtn.addEventListener('click', () => {
+        state.grayscale = !state.grayscale;
+        updateFilterButtonsUI();
+        renderGallery();
+      });
+
+      // Toggle negativo
+      negativeBtn.addEventListener('click', () => {
+        state.negative = !state.negative;
+        updateFilterButtonsUI();
+        renderGallery();
+      });
+
+      // Delegación de clics global (selección de logos, zoom y copia de HEX)
+      document.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy-hex]');
+        if (copyBtn) {
+          copyHex(copyBtn.dataset.copyHex);
+          return;
+        }
+
+        const selectBtn = e.target.closest('[data-select-logo]');
+        if (selectBtn) {
+          selectLogo(selectBtn.dataset.selectLogo);
+          return;
+        }
+
+        const zoomStage = e.target.closest('[data-zoom-index]');
+        if (zoomStage) {
+          openModal(Number(zoomStage.dataset.zoomIndex));
+        }
+      });
+
+      // Soporte teclado para abrir zoom desde escenario de logo
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const zoomStage = document.activeElement?.closest('[data-zoom-index]');
+          if (zoomStage) {
+            e.preventDefault();
+            openModal(Number(zoomStage.dataset.zoomIndex));
+            return;
+          }
+        }
+
+        if (state.modalLogoIndex !== null) {
+          if (e.key === 'Escape') closeModal();
+          if (e.key === 'ArrowRight') {
+            state.modalLogoIndex = (state.modalLogoIndex + 1) % LOGOS.length;
+            updateModalView();
+          }
+          if (e.key === 'ArrowLeft') {
+            state.modalLogoIndex = (state.modalLogoIndex - 1 + LOGOS.length) % LOGOS.length;
+            updateModalView();
+          }
+        }
+      });
+
+      // Eventos del Modal
+      modalCloseBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      modalPrevBtn.addEventListener('click', () => {
+        if (state.modalLogoIndex === null) return;
+        state.modalLogoIndex = (state.modalLogoIndex - 1 + LOGOS.length) % LOGOS.length;
+        updateModalView();
+      });
+      modalNextBtn.addEventListener('click', () => {
+        if (state.modalLogoIndex === null) return;
+        state.modalLogoIndex = (state.modalLogoIndex + 1) % LOGOS.length;
+        updateModalView();
+      });
+      modalSelectBtn.addEventListener('click', () => {
+        if (state.modalLogoIndex === null) return;
+        selectLogo(LOGOS[state.modalLogoIndex].id);
+        closeModal();
+      });
+
+      // Toggle tarjeta de presentación clara / oscura
+      cardLightBtn.addEventListener('click', () => {
+        state.businessCardDark = false;
+        applyBusinessCardTheme();
+      });
+      cardDarkBtn.addEventListener('click', () => {
+        state.businessCardDark = true;
+        applyBusinessCardTheme();
+      });
+
+      // Menú móvil
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // =====================================================================
+      // 10. INICIALIZACIÓN
+      // =====================================================================
+      renderGallery();
+      renderMockups();
+      renderPalette();
+      updateFilterButtonsUI();
+    })();
+  </script>
+</body>
+</html>
+
