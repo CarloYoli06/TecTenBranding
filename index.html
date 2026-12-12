@@ -1450,6 +1450,9 @@
       bgButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.galleryBg = btn.dataset.bg;
+          // Activar tinta clara automáticamente sobre fondo oscuro (y desactivar en fondos claros)
+          state.negative = state.galleryBg === 'dark';
+          updateFilterButtonsUI();
           bgButtons.forEach((b) => {
             const active = b === btn;
             b.classList.toggle('bg-tecten-carbon', active);
