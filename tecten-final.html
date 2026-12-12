@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tecten — Identidad Oficial y Sistema de Ícono</title>
+  <meta name="description" content="Presentación dedicada a la versión final de Tecten (inicial RJ45 + minúsculas) y su sistema de isotipo, favicons y aplicaciones." />
+
+  <!-- Favicon dinámico (se actualiza en vivo desde los botones de la página) -->
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="./logos/tecten-final/favicon-azul.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            tecten: {
+              ink: '#22252C',
+              dark: '#111827',
+              blue: '#0460FB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .bg-checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .logo-grayscale {
+      filter: grayscale(100%) contrast(1.15);
+    }
+
+    .dvr-surface {
+      background-color: #161a1f;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-tecten-blue selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR FIJA                                                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#inicio" class="flex items-center gap-2.5">
+        <span id="nav-brand-icon-wrap" class="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden shrink-0 transition-colors">
+          <img id="nav-brand-icon" src="./logos/tecten-final/favicon-azul.png" alt="Ícono Tecten" class="w-8 h-8 object-contain" />
+        </span>
+        <div class="flex items-baseline gap-2">
+          <span class="font-display font-bold text-lg tracking-tight text-tecten-ink">Tecten</span>
+          <span class="hidden sm:inline-block text-[11px] font-mono uppercase tracking-wider text-tecten-blue bg-blue-50 border border-blue-200/70 rounded-full px-2.5 py-0.5 font-semibold">
+            Versión Final
+          </span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#logotipo" class="hover:text-tecten-ink transition-colors">Logotipo</a>
+        <a href="#isotipo" class="hover:text-tecten-ink transition-colors">Ícono «T» &amp; Favicon</a>
+        <a href="#aplicaciones" class="hover:text-tecten-ink transition-colors">Aplicaciones</a>
+        <a href="#sistema" class="hover:text-tecten-ink transition-colors">Colores</a>
+      </nav>
+
+      <a href="./index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-tecten-ink border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-lg transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="hidden sm:inline">Comparativa completa</span>
+        <span class="sm:hidden">Todas</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- HERO EJECUTIVO                                                        -->
+    <!-- ===================================================================== -->
+    <section id="inicio" class="pt-14 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-200 bg-blue-50 text-xs font-mono uppercase tracking-wider text-tecten-blue font-semibold mb-5">
+              <span class="w-1.5 h-1.5 rounded-full bg-tecten-blue"></span>
+              Propuesta Seleccionada · Identidad Principal
+            </div>
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-tecten-ink leading-[1.08]">
+              Tecten: el cable RJ45 como firma de marca
+            </h1>
+            <p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed">
+              La inicial <strong>«T»</strong> en azul eléctrico concentra la narrativa tecnológica de redes y CCTV, mientras las minúsculas geométricas <strong>«ecten»</strong> aportan frescura, cercanía y lectura inmediata. Además, la pura «T» se desprende de forma natural como isotipo y favicon.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="#isotipo" class="px-5 py-3 rounded-xl bg-tecten-ink hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
+                Ver ícono «T» y favicons
+              </a>
+              <a href="#aplicaciones" class="px-5 py-3 rounded-xl border border-slate-300 hover:border-slate-400 text-slate-700 text-sm font-semibold transition-colors">
+                Probar en camisas y tarjeta
+              </a>
+            </div>
+          </div>
+
+          <!-- Escenario Hero en vivo -->
+          <div class="lg:col-span-6">
+            <div id="hero-stage" class="rounded-3xl border border-slate-200 bg-white p-10 sm:p-14 flex flex-col items-center justify-center min-h-[260px] sm:min-h-[300px] transition-colors relative">
+              <img
+                id="hero-logo-img"
+                src="./logos/tecten-final/tecten-logo-final.png"
+                alt="Logotipo oficial Tecten"
+                class="max-h-28 sm:max-h-36 max-w-full object-contain transition-all"
+              />
+              <div class="mt-8 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold">
+                <button type="button" id="hero-light-btn" class="px-3 py-1 rounded-lg bg-white text-tecten-ink shadow-sm">Fondo Claro</button>
+                <button type="button" id="hero-dark-btn" class="px-3 py-1 rounded-lg text-slate-500 hover:text-tecten-ink">Fondo Oscuro</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LOGOTIPO MAESTRO Y PRUEBAS DE CONTRASTE                            -->
+    <!-- ===================================================================== -->
+    <section id="logotipo" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200 scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">01 / Logotipo Principal</p>
+            <h2 class="mt-1.5 font-display font-bold text-3xl text-tecten-ink">Versiones Maestras (Claro y Oscuro)</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200">
+              <button type="button" data-stage-bg="white" class="stage-bg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-tecten-ink text-white">Blanco</button>
+              <button type="button" data-stage-bg="dark" class="stage-bg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Oscuro (#111827)</button>
+              <button type="button" data-stage-bg="checker" class="stage-bg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Transparencia</button>
+            </div>
+            <button type="button" id="stage-gray-btn" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-slate-300">
+              Escala de grises
+            </button>
+          </div>
+        </div>
+
+        <div id="master-stage" class="rounded-2xl border border-slate-200 bg-white h-64 sm:h-80 flex items-center justify-center p-10 transition-colors">
+          <img
+            id="master-logo-img"
+            src="./logos/tecten-final/tecten-logo-final.png"
+            alt="Logotipo Tecten prueba de contraste"
+            class="max-h-32 sm:max-h-40 max-w-[85%] object-contain transition-all"
+          />
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+          <span class="font-mono">2212 × 696 px · PNG con transparencia real · Colores: #22252C / #0460FB</span>
+          <div class="flex flex-wrap gap-2">
+            <a href="./logos/tecten-final/tecten-logo-final.png" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-400 font-semibold text-tecten-ink transition-colors">
+              ↓ Descargar PNG Claro
+            </a>
+            <a href="./logos/tecten-final/tecten-logo-final-oscuro.png" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tecten-ink hover:bg-slate-800 font-semibold text-white transition-colors">
+              ↓ Descargar PNG Oscuro
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ISOTIPO SOLO (PURA «T» RJ45) Y FAVICON                             -->
+    <!-- ===================================================================== -->
+    <section id="isotipo" class="py-16 sm:py-20 bg-white border-b border-slate-200 scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">02 / Isotipo Independiente</p>
+          <h2 class="mt-1.5 font-display font-bold text-3xl text-tecten-ink">
+            Ícono de la Pura «T» y Probador de Favicon en Vivo
+          </h2>
+          <p class="mt-2.5 text-slate-600 leading-relaxed">
+            Haz clic en <strong>«Probar en pestaña y barra»</strong> en cualquiera de las 6 versiones para cambiar en tiempo real el <strong>favicon real de tu navegador</strong> y el ícono superior de esta página.
+          </p>
+        </div>
+
+        <!-- 6 versiones del ícono renderizadas dinámicamente -->
+        <div id="icon-variants-grid" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <!-- Preview de Favicon real (Pestaña Clara + Pestaña Oscura) -->
+        <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex flex-wrap items-center gap-5">
+            <!-- Pestaña Clara -->
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Pestaña Clara (16×16)</p>
+              <div class="bg-slate-200 rounded-t-lg pt-1.5 px-2">
+                <div class="bg-white rounded-t-md px-3 py-1.5 flex items-center gap-2 border-t border-x border-slate-200">
+                  <img id="preview-tab-light" src="./logos/tecten-final/favicon-azul.png" alt="Favicon pestaña clara" class="w-4 h-4 object-contain" />
+                  <span class="text-xs font-medium text-slate-700">Tecten — Inicio</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pestaña Oscura -->
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Pestaña Oscura (16×16)</p>
+              <div class="bg-slate-900 rounded-t-lg pt-1.5 px-2">
+                <div class="bg-slate-800 rounded-t-md px-3 py-1.5 flex items-center gap-2 border-t border-x border-slate-700">
+                  <img id="preview-tab-dark" src="./logos/tecten-final/favicon-azul.png" alt="Favicon pestaña oscura" class="w-4 h-4 object-contain" />
+                  <span class="text-xs font-medium text-slate-200">Tecten — Inicio</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ícono App Móvil -->
+            <div class="flex items-center gap-3 pl-1">
+              <div id="preview-app-wrap" class="w-12 h-12 rounded-xl shadow-sm border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                <img id="preview-app-icon" src="./logos/tecten-final/favicon-azul.png" alt="Ícono App 64px" class="w-12 h-12 object-contain" />
+              </div>
+              <div>
+                <p id="active-favicon-label" class="font-display font-bold text-sm text-tecten-ink">Badge Azul (#0460FB + T Blanca)</p>
+                <p class="text-xs text-slate-500">Activo ahora mismo en la pestaña de tu navegador.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <a id="download-active-favicon" href="./logos/tecten-final/favicon-azul.png" download class="px-3.5 py-2 rounded-xl bg-tecten-blue hover:bg-blue-700 text-xs font-semibold text-white transition-colors">
+              ↓ Descargar favicon activo (64×64)
+            </a>
+            <a href="./logos/tecten-final/favicon.ico" download class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-tecten-ink transition-colors">
+              ↓ favicon.ico
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. SIMULADOR DE APLICACIONES EXCLUSIVO TECTEN                         -->
+    <!-- ===================================================================== -->
+    <section id="aplicaciones" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200 scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">03 / Aplicaciones Reales</p>
+          <h2 class="mt-1.5 font-display font-bold text-3xl text-tecten-ink">
+            Simulador de Marca — Tecten
+          </h2>
+          <p class="mt-2.5 text-slate-600 leading-relaxed">
+            Así conviven el logotipo completo y el isotipo «T» en redes, tarjetas, uniformes de instalación y etiquetas de equipo.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- MOCKUP 1: AVATARES USANDO EL ISOTIPO SOLO (DINÁMICO) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-ink">Avatares con Isotipo «T»</h3>
+                  <p class="text-xs text-slate-500">Se actualiza en vivo con los 6 estilos de ícono</p>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 uppercase">Redes</span>
+              </div>
+
+              <!-- Selector rápido de estilo dentro de la tarjeta -->
+              <div id="avatar-style-switcher" class="flex flex-wrap items-center gap-1.5 mb-4">
+                <!-- Renderizado dinámicamente por JS -->
+              </div>
+
+              <div class="space-y-4">
+                <!-- WhatsApp Business -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p id="wa-variant-label" class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-2.5">WhatsApp Business · Badge Azul</p>
+                  <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
+                    <div class="relative shrink-0">
+                      <div id="wa-avatar-wrap" class="w-12 h-12 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center transition-colors">
+                        <img id="wa-avatar-img" src="./logos/tecten-final/tecten-icono-T-badge-azul.png" alt="WhatsApp Tecten" class="w-full h-full object-cover" />
+                      </div>
+                      <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-sm text-tecten-ink">Tecten · Seguridad &amp; TI</span>
+                        <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                      </div>
+                      <p class="text-xs text-slate-500">Cuenta de empresa · Tecnología al 10</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Instagram + Sello Circular -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3">
+                    <div class="w-13 h-13 rounded-full p-[2px] border-2 border-tecten-blue shrink-0 bg-white">
+                      <div id="ig-avatar-wrap" class="w-12 h-12 rounded-full overflow-hidden bg-white flex items-center justify-center transition-colors">
+                        <img id="ig-avatar-img" src="./logos/tecten-final/tecten-icono-T-badge-azul.png" alt="Instagram Tecten" class="w-full h-full object-cover" />
+                      </div>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] uppercase text-slate-400">Instagram</p>
+                      <p class="font-semibold text-sm text-tecten-ink truncate">@tecten.tech</p>
+                      <p class="text-[11px] text-slate-500">CCTV · Redes · TI</p>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3">
+                    <div id="seal-avatar-wrap" class="w-12 h-12 rounded-full border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0 transition-colors">
+                      <img id="seal-avatar-img" src="./logos/tecten-final/tecten-icono-T-badge-azul.png" alt="Sello Tecten" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] uppercase text-slate-400">Perfil / Sello</p>
+                      <p class="font-semibold text-sm text-tecten-ink truncate">Recorte 1:1</p>
+                      <p class="text-[11px] text-slate-500">Docs y firmas</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOCKUP 2: TARJETA DE PRESENTACIÓN -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-ink">Tarjeta de Presentación</h3>
+                  <p class="text-xs text-slate-500">Usa los archivos maestros reales (claro y oscuro)</p>
+                </div>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-medium">
+                  <button type="button" id="card-light-btn" class="px-2.5 py-1 rounded-md bg-white text-tecten-ink shadow-sm">Clara</button>
+                  <button type="button" id="card-dark-btn" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-tecten-ink">Oscura</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-center py-2">
+                <div id="business-card" class="w-full max-w-md aspect-[1.75/1] rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-7 flex flex-col justify-between transition-colors relative overflow-hidden">
+                  <div class="absolute top-0 left-0 right-0 h-1 bg-tecten-blue"></div>
+
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="h-8 sm:h-9 w-36 flex items-center">
+                      <img id="card-logo-img" src="./logos/tecten-final/tecten-logo-final.png" class="max-h-full max-w-full object-contain object-left" alt="Logo en tarjeta Tecten" />
+                    </div>
+                    <span id="card-badge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-slate-200 text-slate-500">
+                      CCTV &amp; TI
+                    </span>
+                  </div>
+
+                  <div id="card-divider" class="flex items-end justify-between gap-4 pt-4 border-t border-slate-200/80">
+                    <div>
+                      <p id="card-name" class="font-display font-bold text-sm sm:text-base text-tecten-ink">Ing. Alejandro Morales</p>
+                      <p id="card-role" class="text-[11px] sm:text-xs text-slate-500">Instalación CCTV &amp; Soporte TI</p>
+                    </div>
+                    <div id="card-contact" class="text-right font-mono text-[10px] sm:text-[11px] text-slate-600 space-y-0.5">
+                      <p>+52 662 000 1010</p>
+                      <p>hola@tecten.mx</p>
+                      <p class="text-tecten-blue font-medium">tecten.mx</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 text-[11px] text-slate-400">
+              9 × 5 cm · Couché mate 350g · El reverso puede llevar únicamente el isotipo «T» centrado.
+            </p>
+          </div>
+
+          <!-- MOCKUP 3: POLO NEGRA Y BLANCA (CON TOGGLE LOGO COMPLETO VS SOLO ÍCONO T) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-ink">Uniforme / Polo de Instalador</h3>
+                  <p class="text-xs text-slate-500">Compara logo completo vs solo ícono «T» bordado</p>
+                </div>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-medium">
+                  <button type="button" id="polo-full-btn" class="px-2.5 py-1 rounded-md bg-white text-tecten-ink shadow-sm">Logo Tecten</button>
+                  <button type="button" id="polo-icon-btn" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-tecten-ink">Solo «T»</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <!-- Polo Negra -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center">
+                  <div class="relative w-full max-w-[210px] aspect-square flex items-center justify-center">
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" aria-label="Camisa polo negra">
+                      <path d="M70 32 L28 54 L10 102 L44 114 L52 88 L52 204 L168 204 L168 88 L176 114 L210 102 L192 54 L150 32 L132 44 L88 44 Z" fill="#18181B" stroke="#27272A" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M74 32 L110 64 L146 32 L134 24 L110 40 L86 24 Z" fill="#27272A" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" />
+                      <rect x="105" y="54" width="10" height="34" rx="2" fill="#27272A" />
+                      <circle cx="110" cy="65" r="1.8" fill="#52525B" />
+                      <circle cx="110" cy="77" r="1.8" fill="#52525B" />
+                    </svg>
+                    <div id="polo-dark-slot" class="absolute top-[37%] left-[54.5%] w-[18.5%] h-[10%] flex items-center justify-center pointer-events-none">
+                      <img id="polo-dark-img" src="./logos/tecten-final/tecten-logo-final-oscuro.png" class="max-w-full max-h-full object-contain" alt="Logo en polo negra" />
+                    </div>
+                  </div>
+                  <p class="mt-2 text-xs font-semibold text-tecten-ink">Polo Negra</p>
+                  <p class="text-[11px] text-slate-500">Instalación y campo</p>
+                </div>
+
+                <!-- Polo Blanca -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center">
+                  <div class="relative w-full max-w-[210px] aspect-square flex items-center justify-center">
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" aria-label="Camisa polo blanca">
+                      <path d="M70 32 L28 54 L10 102 L44 114 L52 88 L52 204 L168 204 L168 88 L176 114 L210 102 L192 54 L150 32 L132 44 L88 44 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M74 32 L110 64 L146 32 L134 24 L110 40 L86 24 Z" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" stroke-linejoin="round" />
+                      <rect x="105" y="54" width="10" height="34" rx="2" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
+                      <circle cx="110" cy="65" r="1.8" fill="#94A3B8" />
+                      <circle cx="110" cy="77" r="1.8" fill="#94A3B8" />
+                    </svg>
+                    <div id="polo-light-slot" class="absolute top-[37%] left-[54.5%] w-[18.5%] h-[10%] flex items-center justify-center pointer-events-none">
+                      <img id="polo-light-img" src="./logos/tecten-final/tecten-logo-final.png" class="max-w-full max-h-full object-contain" alt="Logo en polo blanca" />
+                    </div>
+                  </div>
+                  <p class="mt-2 text-xs font-semibold text-tecten-ink">Polo Blanca</p>
+                  <p class="text-[11px] text-slate-500">Visitas comerciales</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOCKUP 4: STICKER DVR -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-tecten-ink">Etiqueta de Equipo / Sticker</h3>
+                  <p class="text-xs text-slate-500">Calcomanía de garantía pegada a DVR, NVR o gabinete</p>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 uppercase">Hardware</span>
+              </div>
+
+              <div class="dvr-surface rounded-2xl p-5 sm:p-6 border border-slate-800">
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-4 pb-3 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>PWR</span>
+                    <span class="w-2 h-2 rounded-full bg-tecten-blue ml-2"></span><span>NET</span>
+                    <span class="w-2 h-2 rounded-full bg-slate-600 ml-2"></span><span>HDD</span>
+                  </div>
+                  <span class="tracking-widest text-slate-500">NVR-8CH · 4K</span>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-md border border-slate-200 max-w-sm mx-auto">
+                  <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div class="h-6 w-28 flex items-center">
+                      <img src="./logos/tecten-final/tecten-logo-final.png" class="max-h-full max-w-full object-contain object-left" alt="Logo en sticker" />
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-tecten-blue font-mono text-[10px] font-semibold">
+                      GARANTÍA ACTIVA
+                    </span>
+                  </div>
+                  <div class="mt-3 flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <p class="text-[11px] font-semibold text-tecten-ink">Instalado y configurado por Tecten</p>
+                      <p class="font-mono text-[10px] text-slate-500">SOPORTE: +52 662 000 1010</p>
+                      <p class="font-mono text-[10px] text-slate-400">FOLIO: TT-2026-041 · RED LOCAL</p>
+                    </div>
+                    <div id="sticker-seal-wrap" class="w-11 h-11 rounded-lg shrink-0 overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
+                      <img id="sticker-seal-img" src="./logos/tecten-final/tecten-icono-T-badge-azul.png" alt="Sello T" class="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 text-[11px] text-slate-400">
+              Vinil laminado mate 7 × 4 cm · Combina el logotipo completo con el sello de la «T».
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. PALETA DE COLORES OFICIAL DE ESTA VERSIÓN                          -->
+    <!-- ===================================================================== -->
+    <section id="sistema" class="py-16 sm:py-20 bg-white scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-tecten-blue font-semibold">04 / Colores Oficiales</p>
+            <h2 class="mt-1 font-display font-bold text-2xl sm:text-3xl text-tecten-ink">Paleta Exacta de Tecten</h2>
+          </div>
+          <span class="text-xs text-slate-500">Clic en cualquier tarjeta para copiar su código HEX</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <button type="button" data-copy-hex="#0460FB" class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all">
+            <div class="h-24 p-3 flex items-end justify-between" style="background:#0460FB">
+              <span class="font-mono text-xs font-semibold text-white">#0460FB</span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-mono bg-white/20 text-white px-1.5 py-0.5 rounded">Copiar</span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-ink">Azul RJ45</p>
+              <p class="text-[11px] text-slate-500">Acento principal e ícono</p>
+            </div>
+          </button>
+
+          <button type="button" data-copy-hex="#22252C" class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all">
+            <div class="h-24 p-3 flex items-end justify-between" style="background:#22252C">
+              <span class="font-mono text-xs font-semibold text-white">#22252C</span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-mono bg-white/20 text-white px-1.5 py-0.5 rounded">Copiar</span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-ink">Pizarra Carbón</p>
+              <p class="text-[11px] text-slate-500">Tipografía del logotipo</p>
+            </div>
+          </button>
+
+          <button type="button" data-copy-hex="#111827" class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all">
+            <div class="h-24 p-3 flex items-end justify-between" style="background:#111827">
+              <span class="font-mono text-xs font-semibold text-white">#111827</span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-mono bg-white/20 text-white px-1.5 py-0.5 rounded">Copiar</span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-ink">Noche Oscuro</p>
+              <p class="text-[11px] text-slate-500">Polos, avatares y modo dark</p>
+            </div>
+          </button>
+
+          <button type="button" data-copy-hex="#FFFFFF" class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all">
+            <div class="h-24 p-3 flex items-end justify-between border-b border-slate-200" style="background:#FFFFFF">
+              <span class="font-mono text-xs font-semibold text-tecten-ink">#FFFFFF</span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-mono bg-black/10 text-tecten-ink px-1.5 py-0.5 rounded">Copiar</span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-ink">Blanco Puro</p>
+              <p class="text-[11px] text-slate-500">Lienzo y versión negativa</p>
+            </div>
+          </button>
+
+          <button type="button" data-copy-hex="#64748B" class="group text-left rounded-2xl border border-slate-200 hover:border-slate-400 overflow-hidden bg-white transition-all">
+            <div class="h-24 p-3 flex items-end justify-between" style="background:#64748B">
+              <span class="font-mono text-xs font-semibold text-white">#64748B</span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-mono bg-white/20 text-white px-1.5 py-0.5 rounded">Copiar</span>
+            </div>
+            <div class="p-3.5">
+              <p class="font-display font-bold text-sm text-tecten-ink">Gris Técnico</p>
+              <p class="text-[11px] text-slate-500">Textos secundarios y fichas</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-50 border-t border-slate-200 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <img id="footer-brand-icon" src="./logos/tecten-final/favicon-azul.png" alt="" class="w-5 h-5 rounded object-contain" />
+        <span><strong class="text-tecten-ink">Tecten</strong> · Identidad Final Seleccionada</span>
+      </div>
+      <a href="./index.html" class="font-medium text-tecten-blue hover:underline">← Volver a la comparativa completa de propuestas</a>
+    </div>
+  </footer>
+
+  <!-- Toast de copia -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-tecten-ink text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+      <span id="toast-dot" class="w-3 h-3 rounded-full border border-white/30 shrink-0"></span>
+      <span id="toast-message">Copiado</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LOGO_LIGHT = './logos/tecten-final/tecten-logo-final.png';
+      const LOGO_DARK = './logos/tecten-final/tecten-logo-final-oscuro.png';
+      const ICON_BLUE = './logos/tecten-final/tecten-icono-T-azul.png';
+      const ICON_WHITE = './logos/tecten-final/tecten-icono-T-blanco.png';
+
+      // Hero Light/Dark toggle
+      const heroStage = document.getElementById('hero-stage');
+      const heroImg = document.getElementById('hero-logo-img');
+      const heroLightBtn = document.getElementById('hero-light-btn');
+      const heroDarkBtn = document.getElementById('hero-dark-btn');
+
+      heroLightBtn.addEventListener('click', () => {
+        heroStage.classList.remove('bg-[#111827]', 'border-slate-800');
+        heroStage.classList.add('bg-white', 'border-slate-200');
+        heroImg.src = LOGO_LIGHT;
+        heroLightBtn.classList.add('bg-white', 'text-tecten-ink', 'shadow-sm');
+        heroLightBtn.classList.remove('text-slate-500');
+        heroDarkBtn.classList.remove('bg-white', 'text-tecten-ink', 'shadow-sm');
+        heroDarkBtn.classList.add('text-slate-500');
+      });
+
+      heroDarkBtn.addEventListener('click', () => {
+        heroStage.classList.add('bg-[#111827]', 'border-slate-800');
+        heroStage.classList.remove('bg-white', 'border-slate-200');
+        heroImg.src = LOGO_DARK;
+        heroDarkBtn.classList.add('bg-white', 'text-tecten-ink', 'shadow-sm');
+        heroDarkBtn.classList.remove('text-slate-500');
+        heroLightBtn.classList.remove('bg-white', 'text-tecten-ink', 'shadow-sm');
+        heroLightBtn.classList.add('text-slate-500');
+      });
+
+      // Master stage background & grayscale
+      const masterStage = document.getElementById('master-stage');
+      const masterImg = document.getElementById('master-logo-img');
+      const stageBtns = document.querySelectorAll('.stage-bg-btn');
+      const stageGrayBtn = document.getElementById('stage-gray-btn');
+      let isGray = false;
+
+      stageBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.stageBg;
+          masterStage.classList.remove('bg-white', 'bg-[#111827]', 'bg-checkerboard', 'border-slate-800');
+          if (mode === 'dark') {
+            masterStage.classList.add('bg-[#111827]', 'border-slate-800');
+            masterImg.src = LOGO_DARK;
+          } else if (mode === 'checker') {
+            masterStage.classList.add('bg-checkerboard');
+            masterImg.src = LOGO_LIGHT;
+          } else {
+            masterStage.classList.add('bg-white');
+            masterImg.src = LOGO_LIGHT;
+          }
+          stageBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-tecten-ink', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+        });
+      });
+
+      stageGrayBtn.addEventListener('click', () => {
+        isGray = !isGray;
+        masterImg.classList.toggle('logo-grayscale', isGray);
+        stageGrayBtn.classList.toggle('bg-tecten-ink', isGray);
+        stageGrayBtn.classList.toggle('text-white', isGray);
+        stageGrayBtn.classList.toggle('bg-white', !isGray);
+        stageGrayBtn.classList.toggle('text-slate-700', !isGray);
+      });
+
+      // Business Card Light / Dark
+      const cardEl = document.getElementById('business-card');
+      const cardLogo = document.getElementById('card-logo-img');
+      const cardBadge = document.getElementById('card-badge');
+      const cardDivider = document.getElementById('card-divider');
+      const cardName = document.getElementById('card-name');
+      const cardRole = document.getElementById('card-role');
+      const cardContact = document.getElementById('card-contact');
+      const cardLightBtn = document.getElementById('card-light-btn');
+      const cardDarkBtn = document.getElementById('card-dark-btn');
+
+      function setCardTheme(dark) {
+        cardEl.classList.toggle('bg-[#111827]', dark);
+        cardEl.classList.toggle('border-slate-800', dark);
+        cardEl.classList.toggle('bg-white', !dark);
+        cardEl.classList.toggle('border-slate-200', !dark);
+
+        cardBadge.classList.toggle('border-slate-700', dark);
+        cardBadge.classList.toggle('text-slate-300', dark);
+        cardBadge.classList.toggle('border-slate-200', !dark);
+        cardBadge.classList.toggle('text-slate-500', !dark);
+
+        cardDivider.classList.toggle('border-slate-800', dark);
+        cardDivider.classList.toggle('border-slate-200/80', !dark);
+
+        cardName.classList.toggle('text-white', dark);
+        cardName.classList.toggle('text-tecten-ink', !dark);
+
+        cardRole.classList.toggle('text-slate-400', dark);
+        cardRole.classList.toggle('text-slate-500', !dark);
+
+        cardContact.classList.toggle('text-slate-300', dark);
+        cardContact.classList.toggle('text-slate-600', !dark);
+
+        cardLogo.src = dark ? LOGO_DARK : LOGO_LIGHT;
+
+        cardDarkBtn.classList.toggle('bg-white', dark);
+        cardDarkBtn.classList.toggle('text-tecten-ink', dark);
+        cardDarkBtn.classList.toggle('shadow-sm', dark);
+        cardDarkBtn.classList.toggle('text-slate-500', !dark);
+
+        cardLightBtn.classList.toggle('bg-white', !dark);
+        cardLightBtn.classList.toggle('text-tecten-ink', !dark);
+        cardLightBtn.classList.toggle('shadow-sm', !dark);
+        cardLightBtn.classList.toggle('text-slate-500', dark);
+      }
+
+      cardLightBtn.addEventListener('click', () => setCardTheme(false));
+      cardDarkBtn.addEventListener('click', () => setCardTheme(true));
+
+      // Polo toggle: Full Logo vs Standalone T Icon
+      const poloFullBtn = document.getElementById('polo-full-btn');
+      const poloIconBtn = document.getElementById('polo-icon-btn');
+      const poloDarkImg = document.getElementById('polo-dark-img');
+      const poloLightImg = document.getElementById('polo-light-img');
+      const poloDarkSlot = document.getElementById('polo-dark-slot');
+      const poloLightSlot = document.getElementById('polo-light-slot');
+
+      function setPoloMode(iconOnly) {
+        if (iconOnly) {
+          poloDarkImg.src = ICON_BLUE;
+          poloLightImg.src = ICON_BLUE;
+          [poloDarkSlot, poloLightSlot].forEach((slot) => {
+            slot.className = 'absolute top-[36%] left-[57.5%] w-[12%] h-[12%] flex items-center justify-center pointer-events-none';
+          });
+        } else {
+          poloDarkImg.src = LOGO_DARK;
+          poloLightImg.src = LOGO_LIGHT;
+          [poloDarkSlot, poloLightSlot].forEach((slot) => {
+            slot.className = 'absolute top-[37%] left-[54.5%] w-[18.5%] h-[10%] flex items-center justify-center pointer-events-none';
+          });
+        }
+        poloIconBtn.classList.toggle('bg-white', iconOnly);
+        poloIconBtn.classList.toggle('text-tecten-ink', iconOnly);
+        poloIconBtn.classList.toggle('shadow-sm', iconOnly);
+        poloIconBtn.classList.toggle('text-slate-500', !iconOnly);
+
+        poloFullBtn.classList.toggle('bg-white', !iconOnly);
+        poloFullBtn.classList.toggle('text-tecten-ink', !iconOnly);
+        poloFullBtn.classList.toggle('shadow-sm', !iconOnly);
+        poloFullBtn.classList.toggle('text-slate-500', iconOnly);
+      }
+
+      poloFullBtn.addEventListener('click', () => setPoloMode(false));
+      poloIconBtn.addEventListener('click', () => setPoloMode(true));
+
+      // =====================================================================
+      // PROBADOR DINÁMICO DE FAVICON E ÍCONO DE PÁGINA (6 VERSIONES)
+      // =====================================================================
+      const ICON_VARIANTS = [
+        {
+          id: 'badge-azul',
+          shortLabel: 'Azul',
+          name: 'Badge Azul (#0460FB + T Blanca)',
+          meta: '1024×1024 · Alto impacto',
+          fullSrc: './logos/tecten-final/tecten-icono-T-badge-azul.png',
+          favSrc: './logos/tecten-final/favicon-azul.png',
+          stageClass: 'bg-slate-50',
+          imgClass: 'w-28 h-28 rounded-2xl shadow-sm object-cover',
+          needsDarkWrap: false,
+          isTransparent: false
+        },
+        {
+          id: 'badge-blanco',
+          shortLabel: 'Blanco',
+          name: 'Badge Blanco (#FFFFFF + T Azul)',
+          meta: '1024×1024 · Limpio en pestañas oscuras',
+          fullSrc: './logos/tecten-final/tecten-icono-T-badge-blanco.png',
+          favSrc: './logos/tecten-final/favicon-blanco.png',
+          stageClass: 'bg-slate-200/70',
+          imgClass: 'w-28 h-28 rounded-2xl shadow-sm border border-slate-200 object-cover',
+          needsDarkWrap: false,
+          isTransparent: false
+        },
+        {
+          id: 'badge-oscuro-azul',
+          shortLabel: 'Oscuro + Azul',
+          name: 'Badge Oscuro (#111827 + T Azul)',
+          meta: '1024×1024 · Elegante y técnico',
+          fullSrc: './logos/tecten-final/tecten-icono-T-badge-oscuro.png',
+          favSrc: './logos/tecten-final/favicon-oscuro-azul.png',
+          stageClass: 'bg-slate-50',
+          imgClass: 'w-28 h-28 rounded-2xl shadow-sm object-cover',
+          needsDarkWrap: false,
+          isTransparent: false
+        },
+        {
+          id: 'badge-oscuro-blanco',
+          shortLabel: 'Oscuro + Blanca',
+          name: 'Badge Oscuro (#111827 + T Blanca)',
+          meta: '1024×1024 · Máximo contraste dark',
+          fullSrc: './logos/tecten-final/tecten-icono-T-badge-oscuro-blanco.png',
+          favSrc: './logos/tecten-final/favicon-oscuro-blanco.png',
+          stageClass: 'bg-slate-50',
+          imgClass: 'w-28 h-28 rounded-2xl shadow-sm object-cover',
+          needsDarkWrap: false,
+          isTransparent: false
+        },
+        {
+          id: 'trans-azul',
+          shortLabel: 'T Azul',
+          name: '«T» Azul Transparente (Sin fondo)',
+          meta: '1024×1024 · Silueta libre',
+          fullSrc: './logos/tecten-final/tecten-icono-T-azul.png',
+          favSrc: './logos/tecten-final/favicon-transparente-azul.png',
+          stageClass: 'bg-checkerboard',
+          imgClass: 'w-28 h-28 object-contain',
+          needsDarkWrap: false,
+          isTransparent: true
+        },
+        {
+          id: 'trans-blanco',
+          shortLabel: 'T Blanca',
+          name: '«T» Blanca Transparente (Sin fondo)',
+          meta: '1024×1024 · Ideal tema oscuro',
+          fullSrc: './logos/tecten-final/tecten-icono-T-blanco.png',
+          favSrc: './logos/tecten-final/favicon-transparente-blanco.png',
+          stageClass: 'bg-[#111827]',
+          imgClass: 'w-28 h-28 object-contain',
+          needsDarkWrap: true,
+          isTransparent: true
+        }
+      ];
+
+      let activeIconId = 'badge-azul';
+      const iconGrid = document.getElementById('icon-variants-grid');
+      const avatarSwitcher = document.getElementById('avatar-style-switcher');
+      const waVariantLabel = document.getElementById('wa-variant-label');
+      const waAvatarImg = document.getElementById('wa-avatar-img');
+      const waAvatarWrap = document.getElementById('wa-avatar-wrap');
+      const igAvatarImg = document.getElementById('ig-avatar-img');
+      const igAvatarWrap = document.getElementById('ig-avatar-wrap');
+      const sealAvatarImg = document.getElementById('seal-avatar-img');
+      const sealAvatarWrap = document.getElementById('seal-avatar-wrap');
+      const stickerSealImg = document.getElementById('sticker-seal-img');
+      const stickerSealWrap = document.getElementById('sticker-seal-wrap');
+
+      const navBrandIcon = document.getElementById('nav-brand-icon');
+      const navBrandIconWrap = document.getElementById('nav-brand-icon-wrap');
+      const footerBrandIcon = document.getElementById('footer-brand-icon');
+      const previewTabLight = document.getElementById('preview-tab-light');
+      const previewTabDark = document.getElementById('preview-tab-dark');
+      const previewAppIcon = document.getElementById('preview-app-icon');
+      const previewAppWrap = document.getElementById('preview-app-wrap');
+      const activeFavLabel = document.getElementById('active-favicon-label');
+      const downloadActiveFav = document.getElementById('download-active-favicon');
+
+      function applyFaviconVariant(id, notify = true) {
+        const variant = ICON_VARIANTS.find((v) => v.id === id) || ICON_VARIANTS[0];
+        activeIconId = variant.id;
+
+        // Reemplazar <link rel="icon"> en <head> para forzar actualización inmediata en navegador
+        const oldLink = document.getElementById('dynamic-favicon');
+        if (oldLink) oldLink.remove();
+        const newLink = document.createElement('link');
+        newLink.id = 'dynamic-favicon';
+        newLink.rel = 'icon';
+        newLink.type = 'image/png';
+        newLink.href = `${variant.favSrc}?v=${Date.now()}`;
+        document.head.appendChild(newLink);
+
+        // Actualizar ícono en navbar, footer y vistas previas de pestaña
+        navBrandIcon.src = variant.favSrc;
+        footerBrandIcon.src = variant.favSrc;
+        previewTabLight.src = variant.favSrc;
+        previewTabDark.src = variant.favSrc;
+        previewAppIcon.src = variant.favSrc;
+        activeFavLabel.textContent = variant.name;
+        downloadActiveFav.href = variant.favSrc;
+
+        // Actualizar avatares dinámicos (WhatsApp, Instagram, Perfil y Sticker)
+        waVariantLabel.textContent = `WhatsApp Business · ${variant.shortLabel}`;
+        [waAvatarImg, igAvatarImg, sealAvatarImg, stickerSealImg].forEach((img) => {
+          img.src = variant.fullSrc;
+          img.className = variant.isTransparent ? 'w-full h-full object-contain' : 'w-full h-full object-cover';
+        });
+        [waAvatarWrap, igAvatarWrap, sealAvatarWrap, stickerSealWrap].forEach((wrap) => {
+          wrap.classList.toggle('bg-[#111827]', variant.needsDarkWrap);
+          wrap.classList.toggle('bg-white', !variant.needsDarkWrap);
+          wrap.classList.toggle('p-1.5', variant.isTransparent);
+        });
+
+        // Si el usuario elige la T blanca transparente sin fondo, darle base oscura sutil en la barra blanca
+        navBrandIconWrap.classList.toggle('bg-[#111827]', variant.needsDarkWrap);
+        navBrandIconWrap.classList.toggle('p-1', variant.needsDarkWrap);
+        navBrandIconWrap.classList.toggle('border', variant.id === 'badge-blanco');
+        navBrandIconWrap.classList.toggle('border-slate-200', variant.id === 'badge-blanco');
+
+        previewAppWrap.classList.toggle('bg-[#111827]', variant.needsDarkWrap);
+        previewAppWrap.classList.toggle('bg-white', !variant.needsDarkWrap);
+
+        renderIconVariants();
+        if (notify) showToast(`Ícono y Favicon actualizados: ${variant.shortLabel}`, '#0460FB');
+      }
+
+      function renderIconVariants() {
+        iconGrid.innerHTML = ICON_VARIANTS.map((v) => {
+          const isActive = v.id === activeIconId;
+          return `
+            <div class="rounded-2xl border ${isActive ? 'border-tecten-blue ring-1 ring-tecten-blue' : 'border-slate-200'} overflow-hidden bg-white flex flex-col justify-between transition-all">
+              <div class="relative h-44 ${v.stageClass} flex items-center justify-center p-6 border-b border-slate-100">
+                <img src="${v.fullSrc}" alt="${v.name}" class="${v.imgClass}" />
+                ${
+                  isActive
+                    ? `<span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tecten-blue text-white text-[10px] font-semibold shadow-sm">✓ Activo en pestaña</span>`
+                    : ''
+                }
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-display font-bold text-sm text-tecten-ink">${v.name}</p>
+                    <p class="text-[11px] font-mono text-slate-400">${v.meta}</p>
+                  </div>
+                  <a href="${v.fullSrc}" download class="text-xs font-semibold text-tecten-blue hover:underline shrink-0">PNG ↓</a>
+                </div>
+                <button
+                  type="button"
+                  data-set-favicon="${v.id}"
+                  class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-tecten-blue text-white'
+                      : 'bg-slate-100 hover:bg-tecten-ink hover:text-white text-slate-700'
+                  }"
+                >
+                  ${isActive ? '✓ Activo como Favicon e Ícono' : 'Probar en pestaña y barra'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Selector compacto dentro de la tarjeta de Avatares
+        avatarSwitcher.innerHTML = ICON_VARIANTS.map((v) => {
+          const isActive = v.id === activeIconId;
+          return `
+            <button
+              type="button"
+              data-set-favicon="${v.id}"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                isActive
+                  ? 'bg-tecten-ink text-white border-tecten-ink'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300 hover:text-tecten-ink'
+              }"
+            >
+              ${v.shortLabel}
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-set-favicon]');
+        if (favBtn) applyFaviconVariant(favBtn.dataset.setFavicon);
+      });
+
+      applyFaviconVariant('badge-azul', false);
+
+      // Toast & Copy HEX
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastDot = document.getElementById('toast-dot');
+      let toastTimer = null;
+
+      function showToast(msg, color) {
+        toastMsg.textContent = msg;
+        toastDot.style.backgroundColor = color;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2000);
+      }
+
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy-hex]');
+        if (!btn) return;
+        const hex = btn.dataset.copyHex;
+        try {
+          await navigator.clipboard.writeText(hex);
+          showToast(`Copiado ${hex} al portapapeles`, hex);
+        } catch {
+          showToast(`Código: ${hex}`, hex);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
