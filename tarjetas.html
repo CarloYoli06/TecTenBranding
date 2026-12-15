@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TecTen — Simulador y Generador de Tarjetas de Presentación</title>
+  <meta name="description" content="Simulador interactivo y generador de tarjetas de presentación corporativas para el equipo de TecTen." />
+
+  <link rel="icon" type="image/png" href="./logos/tecten-final/favicon-azul.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            tecten: {
+              ink: '#22252C',
+              dark: '#111827',
+              blue: '#0460FB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Librerías externas vía CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    /* Superficie de trabajo sutil en el área de previsualización */
+    .preview-canvas-bg {
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Proporción exacta de tarjeta estándar 3.5 x 2 pulgadas */
+    .card-aspect {
+      aspect-ratio: 1.75 / 1;
+      width: 100%;
+    }
+
+    /* Contenedor escalado para mantener tipografía y layout consistentes */
+    .card-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.75 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 40px -15px rgba(15, 23, 42, 0.16),
+        0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-fixed-stage {
+      width: 560px;
+      height: 320px;
+      transform-origin: top left;
+      will-change: transform;
+    }
+
+    .card-shell:hover {
+      box-shadow:
+        0 26px 50px -14px rgba(15, 23, 42, 0.22),
+        0 8px 18px -4px rgba(15, 23, 42, 0.10);
+    }
+
+    /* Escenario 3D interactivo */
+    .flip-scene {
+      perspective: 1400px;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.75 / 1;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.22),
+        0 6px 16px -4px rgba(15, 23, 42, 0.10);
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Patrón sutil para plantilla Tech Moderno */
+    .tech-dots-light {
+      background-image: radial-gradient(rgba(4, 96, 251, 0.14) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    .tech-dots-dark {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    /* Escenario oculto de exportación a resolución fija 560x320 (x3 = 1680x960) */
+    #export-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 560px;
+      height: 320px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Scrollbar limpio para el panel lateral */
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Asegurar que el QR canvas se ajuste siempre sin bordes extra */
+    .qr-box canvas,
+    .qr-box img {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-tecten-blue selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR FIJA                                                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="./tecten-final.html" class="flex items-center gap-2.5 group">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+            <img src="./logos/tecten-final/favicon-azul.png" alt="Ícono TecTen" class="w-8 h-8 object-contain" />
+          </span>
+          <div class="flex items-baseline gap-2">
+            <span class="font-display font-bold text-lg tracking-tight text-tecten-ink">TecTen</span>
+            <span class="hidden sm:inline-block text-[11px] font-mono uppercase tracking-wider text-tecten-blue bg-blue-50 border border-blue-200/70 rounded-full px-2.5 py-0.5 font-semibold">
+              Generador de Tarjetas
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="btn-reset-all" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-tecten-ink border border-slate-200 hover:border-slate-300 bg-white px-3 py-1.5 rounded-lg transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Restablecer</span>
+        </button>
+
+        <a href="./tecten-final.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-tecten-ink border border-slate-200 hover:border-slate-300 bg-white px-3 py-1.5 rounded-lg transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span class="hidden sm:inline">Identidad Oficial</span>
+          <span class="sm:hidden">Volver</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL DE DOS COLUMNAS                                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+
+      <!-- ================================================================= -->
+      <!-- PANEL IZQUIERDO: CONTROLES INTERACTIVOS                           -->
+      <!-- ================================================================= -->
+      <aside class="w-full lg:w-[400px] xl:w-[420px] shrink-0 space-y-4">
+
+        <!-- Encabezado compacto del panel -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-tecten-blue font-semibold">Tarjetas Corporativas Generales</p>
+          <h1 class="mt-1 font-display font-bold text-lg text-tecten-ink leading-snug">
+            Personaliza el diseño para todo el equipo
+          </h1>
+          <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+            Sin nombres individuales. Ajusta plantilla, colores, logos oficiales, QR opcional y textos en tiempo real.
+          </p>
+        </div>
+
+        <!-- 1. PLANTILLAS DE DISEÑO -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-sm text-tecten-ink flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-blue-50 text-tecten-blue font-mono text-[11px] flex items-center justify-center font-bold">1</span>
+              Plantilla de Diseño
+            </h2>
+            <span class="font-mono text-[10px] text-slate-400 uppercase">3 variantes</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" id="template-selector">
+            <button type="button" data-template="minimal" class="tpl-btn group text-left p-2.5 rounded-xl border-2 border-tecten-blue bg-blue-50/50 transition-all">
+              <div class="h-8 rounded-md bg-white border border-slate-200 overflow-hidden mb-2 flex flex-col">
+                <div class="h-1.5 bg-tecten-blue w-full"></div>
+                <div class="p-1.5 space-y-1">
+                  <div class="h-1 w-8 bg-slate-300 rounded"></div>
+                  <div class="h-1 w-12 bg-slate-200 rounded"></div>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-tecten-ink leading-tight">Minimalista</p>
+              <p class="text-[10px] text-slate-500">Corporativo</p>
+            </button>
+
+            <button type="button" data-template="tech" class="tpl-btn group text-left p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all">
+              <div class="h-8 rounded-md bg-slate-900 border border-slate-700 overflow-hidden mb-2 flex">
+                <div class="w-1.5 bg-tecten-blue h-full"></div>
+                <div class="p-1.5 space-y-1 flex-1">
+                  <div class="h-1 w-8 bg-blue-400/70 rounded"></div>
+                  <div class="h-1 w-11 bg-slate-600 rounded"></div>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-tecten-ink leading-tight">Tech</p>
+              <p class="text-[10px] text-slate-500">Moderno</p>
+            </button>
+
+            <button type="button" data-template="split" class="tpl-btn group text-left p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all">
+              <div class="h-8 rounded-md bg-white border border-slate-200 overflow-hidden mb-2 flex">
+                <div class="w-2/5 bg-tecten-blue h-full"></div>
+                <div class="p-1.5 space-y-1 flex-1">
+                  <div class="h-1 w-7 bg-slate-400 rounded"></div>
+                  <div class="h-1 w-9 bg-slate-200 rounded"></div>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-tecten-ink leading-tight">Bicolor</p>
+              <p class="text-[10px] text-slate-500">Split marca</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. TEMA Y PALETA DE COLORES -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+          <h2 class="font-display font-bold text-sm text-tecten-ink flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-blue-50 text-tecten-blue font-mono text-[11px] flex items-center justify-center font-bold">2</span>
+            Tema y Paleta de Colores
+          </h2>
+
+          <!-- Modo Claro / Oscuro -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Modo de Tarjeta</label>
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <button type="button" data-theme="light" class="theme-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 bg-white text-tecten-ink shadow-sm transition-all">
+                <span class="w-3 h-3 rounded-full bg-white border border-slate-300"></span>
+                Claro (Blanco)
+              </button>
+              <button type="button" data-theme="dark" class="theme-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 text-slate-500 hover:text-tecten-ink transition-all">
+                <span class="w-3 h-3 rounded-full bg-slate-900 border border-slate-700"></span>
+                Oscuro (Noche)
+              </button>
+            </div>
+          </div>
+
+          <!-- Color de acento -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Color de Acento</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-accent="blue" class="accent-btn flex items-center gap-2 p-2 rounded-xl border-2 border-tecten-blue bg-blue-50/40 text-left transition-all">
+                <span class="w-5 h-5 rounded-full shrink-0 shadow-inner" style="background:#0460FB"></span>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-tecten-ink truncate">Azul TecTen</p>
+                  <p class="font-mono text-[9px] text-slate-400">#0460FB</p>
+                </div>
+              </button>
+
+              <button type="button" data-accent="cyan" class="accent-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all">
+                <span class="w-5 h-5 rounded-full shrink-0 shadow-inner" style="background:#06B6D4"></span>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-tecten-ink truncate">Cian Eléctrico</p>
+                  <p class="font-mono text-[9px] text-slate-400">#06B6D4</p>
+                </div>
+              </button>
+
+              <button type="button" data-accent="matte" class="accent-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all">
+                <span class="w-5 h-5 rounded-full shrink-0 shadow-inner" style="background:#18181B"></span>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-tecten-ink truncate">Negro Mate</p>
+                  <p class="font-mono text-[9px] text-slate-400">#18181B</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SELECTOR DE LOGOS -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-sm text-tecten-ink flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-blue-50 text-tecten-blue font-mono text-[11px] flex items-center justify-center font-bold">3</span>
+              Logos Oficiales
+            </h2>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer select-none">
+              <input type="checkbox" id="auto-logo-toggle" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue" />
+              Ajuste auto
+            </label>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="select-front-logo" class="block text-[11px] font-semibold text-slate-500 mb-1">Logo en el Frente</label>
+              <select id="select-front-logo" class="w-full text-xs font-medium text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white transition-colors">
+                <option value="tecten-logo-final.png">Logo Completo Claro / Azul</option>
+                <option value="tecten-logo-final-oscuro.png">Logo Completo Oscuro / Blanco</option>
+                <option value="tecten-icono-T-azul.png">Ícono «T» Azul</option>
+                <option value="tecten-icono-T-blanco.png">Ícono «T» Blanco</option>
+                <option value="tecten-icono-T-badge-azul.png">Badge «T» Azul</option>
+                <option value="tecten-icono-T-badge-oscuro.png">Badge «T» Oscuro (T Azul)</option>
+                <option value="tecten-icono-T-badge-blanco.png">Badge «T» Blanco (T Azul)</option>
+                <option value="tecten-icono-T-badge-oscuro-blanco.png">Badge «T» Oscuro (T Blanca)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="select-back-logo" class="block text-[11px] font-semibold text-slate-500 mb-1">Logo / Ícono en el Reverso</label>
+              <select id="select-back-logo" class="w-full text-xs font-medium text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white transition-colors">
+                <option value="tecten-logo-final.png">Logo Completo Claro / Azul</option>
+                <option value="tecten-logo-final-oscuro.png">Logo Completo Oscuro / Blanco</option>
+                <option value="tecten-icono-T-azul.png">Ícono «T» Azul</option>
+                <option value="tecten-icono-T-blanco.png">Ícono «T» Blanco</option>
+                <option value="tecten-icono-T-badge-azul.png" selected>Badge «T» Azul</option>
+                <option value="tecten-icono-T-badge-oscuro.png">Badge «T» Oscuro (T Azul)</option>
+                <option value="tecten-icono-T-badge-blanco.png">Badge «T» Blanco (T Azul)</option>
+                <option value="tecten-icono-T-badge-oscuro-blanco.png">Badge «T» Oscuro (T Blanca)</option>
+              </select>
+            </div>
+
+            <!-- Opción secundaria solo para Bicolor / Split + Azul TecTen -->
+            <div id="split-filter-wrap" class="hidden pt-1">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div>
+                  <span class="block text-[11px] font-semibold text-tecten-ink">Estilo del logo sobre panel azul</span>
+                  <span class="block text-[10px] text-slate-400">Opcional para mejorar el contraste de la «T»</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-200/70">
+                  <button type="button" data-split-filter="none" class="split-filter-btn py-1.5 px-2 rounded-md text-[11px] font-semibold bg-white text-tecten-ink shadow-sm transition-all">Original</button>
+                  <button type="button" data-split-filter="grayscale" class="split-filter-btn py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-500 hover:text-tecten-ink transition-all">Grises</button>
+                  <button type="button" data-split-filter="white" class="split-filter-btn py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-500 hover:text-tecten-ink transition-all">Blanco</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CÓDIGO QR OPCIONAL -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-sm text-tecten-ink flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-blue-50 text-tecten-blue font-mono text-[11px] flex items-center justify-center font-bold">4</span>
+              Código QR Dinámico
+            </h2>
+            <button type="button" id="qr-toggle-btn" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-tecten-blue transition-colors duration-200 focus:outline-none">
+              <span id="qr-toggle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 translate-x-5"></span>
+            </button>
+          </div>
+
+          <div id="qr-controls-body" class="space-y-3 pt-1">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Ubicación del QR</label>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button type="button" data-qr-pos="front" class="qr-pos-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white text-tecten-ink shadow-sm transition-all">
+                  En el Frente
+                </button>
+                <button type="button" data-qr-pos="back" class="qr-pos-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-tecten-ink transition-all">
+                  En el Reverso
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-qr-url" class="text-[11px] font-semibold text-slate-500">Enlace Web o WhatsApp</label>
+                <div class="flex gap-1.5">
+                  <button type="button" id="qr-preset-web" class="text-[10px] font-mono text-tecten-blue hover:underline">Usar Web</button>
+                  <span class="text-slate-300">·</span>
+                  <button type="button" id="qr-preset-wa" class="text-[10px] font-mono text-emerald-600 hover:underline">Usar WhatsApp</button>
+                </div>
+              </div>
+              <input id="input-qr-url" type="text" value="https://tecten.mx" placeholder="https://tecten.mx o https://wa.me/..." class="w-full text-xs font-mono text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white transition-colors" />
+            </div>
+
+            <div>
+              <label for="input-qr-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Etiqueta bajo el QR</label>
+              <input id="input-qr-label" type="text" value="Escanea y cotiza" maxlength="24" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white transition-colors" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. EDITOR DE TEXTOS EN TIEMPO REAL -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3.5">
+          <h2 class="font-display font-bold text-sm text-tecten-ink flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-blue-50 text-tecten-blue font-mono text-[11px] flex items-center justify-center font-bold">5</span>
+            Editor de Textos en Tiempo Real
+          </h2>
+
+          <div class="space-y-2.5">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Frente de la Tarjeta</p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="input-badge" class="block text-[11px] font-semibold text-slate-500 mb-1">Etiqueta Superior</label>
+                <input id="input-badge" type="text" value="CCTV & TI" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+              <div>
+                <label for="input-back-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Etiqueta Reverso</label>
+                <input id="input-back-label" type="text" value="SERVICIOS" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-slogan" class="block text-[11px] font-semibold text-slate-500 mb-1">Título / Eslogan General</label>
+              <input id="input-slogan" type="text" value="Soluciones en Seguridad y TI" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+            </div>
+
+            <div>
+              <label for="input-subtitle" class="block text-[11px] font-semibold text-slate-500 mb-1">Subtítulo (Opcional)</label>
+              <input id="input-subtitle" type="text" value="Instalación y Soporte Tecnológico" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="input-phone" class="block text-[11px] font-semibold text-slate-500 mb-1">Teléfono</label>
+                <input id="input-phone" type="text" value="+52 311 000 0000" class="w-full text-xs font-mono text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+              <div>
+                <label for="input-email" class="block text-[11px] font-semibold text-slate-500 mb-1">Correo</label>
+                <input id="input-email" type="text" value="hola@tecten.mx" class="w-full text-xs font-mono text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="input-web" class="block text-[11px] font-semibold text-slate-500 mb-1">Sitio Web</label>
+                <input id="input-web" type="text" value="tecten.mx" class="w-full text-xs font-mono text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+              <div>
+                <label for="input-location" class="block text-[11px] font-semibold text-slate-500 mb-1">Ubicación</label>
+                <input id="input-location" type="text" value="Tepic y alrededores" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Reverso · Servicios y CTA</p>
+
+            <div>
+              <label for="input-cta" class="block text-[11px] font-semibold text-slate-500 mb-1">Frase Llamada a la Acción (CTA)</label>
+              <input id="input-cta" type="text" value="Cotizaciones sin compromiso — ¡contáctanos!" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Servicios e Íconos</p>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none">
+                  <input type="checkbox" id="srv-boxes-toggle" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue" />
+                  Recuadros
+                </label>
+              </div>
+              <p class="text-[10px] text-slate-400">Haz clic en el ícono de cualquier servicio para cambiarlo.</p>
+
+              <div class="flex items-center gap-2">
+                <input type="checkbox" id="srv-check-0" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue shrink-0" />
+                <button type="button" id="srv-icon-btn-0" data-srv-idx="0" title="Cambiar ícono" class="srv-icon-btn w-8 h-8 rounded-lg border border-slate-200 hover:border-tecten-blue bg-slate-50 hover:bg-blue-50 text-tecten-blue flex items-center justify-center shrink-0 transition-colors"></button>
+                <input type="text" id="srv-text-0" value="Cámaras de seguridad" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input type="checkbox" id="srv-check-1" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue shrink-0" />
+                <button type="button" id="srv-icon-btn-1" data-srv-idx="1" title="Cambiar ícono" class="srv-icon-btn w-8 h-8 rounded-lg border border-slate-200 hover:border-tecten-blue bg-slate-50 hover:bg-blue-50 text-tecten-blue flex items-center justify-center shrink-0 transition-colors"></button>
+                <input type="text" id="srv-text-1" value="Internet y Wi-Fi" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input type="checkbox" id="srv-check-2" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue shrink-0" />
+                <button type="button" id="srv-icon-btn-2" data-srv-idx="2" title="Cambiar ícono" class="srv-icon-btn w-8 h-8 rounded-lg border border-slate-200 hover:border-tecten-blue bg-slate-50 hover:bg-blue-50 text-tecten-blue flex items-center justify-center shrink-0 transition-colors"></button>
+                <input type="text" id="srv-text-2" value="Accesos y huella digital" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input type="checkbox" id="srv-check-3" checked class="rounded border-slate-300 text-tecten-blue focus:ring-tecten-blue shrink-0" />
+                <button type="button" id="srv-icon-btn-3" data-srv-idx="3" title="Cambiar ícono" class="srv-icon-btn w-8 h-8 rounded-lg border border-slate-200 hover:border-tecten-blue bg-slate-50 hover:bg-blue-50 text-tecten-blue flex items-center justify-center shrink-0 transition-colors"></button>
+                <input type="text" id="srv-text-3" value="Computadoras y soporte" class="w-full text-xs text-tecten-ink bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-tecten-blue focus:bg-white" />
+              </div>
+
+              <!-- Selector visual desplegable de íconos -->
+              <div id="icon-picker-drawer" class="hidden mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span id="icon-picker-title" class="text-[11px] font-semibold text-tecten-ink">Elegir ícono</span>
+                  <button type="button" id="icon-picker-close" class="text-[10px] font-semibold text-slate-400 hover:text-slate-700 px-1.5 py-0.5 rounded">Cerrar ✕</button>
+                </div>
+                <div id="icon-picker-grid" class="grid grid-cols-4 gap-1.5">
+                  <!-- Renderizado dinámicamente -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ================================================================= -->
+      <!-- PANEL DERECHO: ÁREA DE PREVISUALIZACIÓN Y EXPORTACIÓN             -->
+      <!-- ================================================================= -->
+      <section class="flex-1 w-full lg:sticky lg:top-20 space-y-4">
+
+        <!-- Barra superior de vista y exportación -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <!-- Selector de Vista -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start">
+            <button type="button" id="view-side-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-tecten-ink shadow-sm flex items-center gap-1.5 transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="8" height="14" rx="1.5" />
+                <rect x="13" y="5" width="8" height="14" rx="1.5" />
+              </svg>
+              Vista Lado a Lado
+            </button>
+            <button type="button" id="view-3d-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-tecten-ink flex items-center gap-1.5 transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Vista Interactiva 3D
+            </button>
+          </div>
+
+          <!-- Botones de Exportación PNG -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-front" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-semibold text-tecten-ink transition-colors">
+              <svg class="w-3.5 h-3.5 text-tecten-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Descargar Frente (PNG)
+            </button>
+
+            <button type="button" id="btn-export-back" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-semibold text-tecten-ink transition-colors">
+              <svg class="w-3.5 h-3.5 text-tecten-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Descargar Reverso (PNG)
+            </button>
+
+            <button type="button" id="btn-export-both" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tecten-blue hover:bg-blue-700 text-xs font-semibold text-white shadow-sm transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Descargar Ambos (PNG)
+            </button>
+          </div>
+        </div>
+
+        <!-- Lienzo de Previsualización -->
+        <div class="preview-canvas-bg rounded-3xl border border-slate-200/90 p-5 sm:p-8 lg:p-10 min-h-[520px] flex flex-col justify-center">
+
+          <!-- MODO 1: VISTA LADO A LADO -->
+          <div id="view-side-container" class="w-full space-y-6">
+            <div class="grid grid-cols-1 2xl:grid-cols-2 gap-8 items-start justify-items-center">
+              <!-- Tarjeta Frente -->
+              <div class="w-full max-w-[540px]">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                  <span class="font-mono text-[11px] uppercase tracking-widest font-semibold text-slate-500">Frente</span>
+                  <span class="font-mono text-[10px] text-slate-400">3.5" × 2.0" · 88.9 × 50.8 mm</span>
+                </div>
+                <div class="card-shell" id="preview-front-shell">
+                  <!-- Renderizado dinámico -->
+                </div>
+              </div>
+
+              <!-- Tarjeta Reverso -->
+              <div class="w-full max-w-[540px]">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                  <span class="font-mono text-[11px] uppercase tracking-widest font-semibold text-slate-500">Reverso</span>
+                  <span class="font-mono text-[10px] text-slate-400">Servicios &amp; Contacto</span>
+                </div>
+                <div class="card-shell" id="preview-back-shell">
+                  <!-- Renderizado dinámico -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODO 2: VISTA INTERACTIVA 3D -->
+          <div id="view-3d-container" class="hidden w-full py-4">
+            <div class="text-center mb-5">
+              <span id="flip-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono font-semibold text-tecten-ink shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-tecten-blue"></span>
+                Mostrando: FRENTE
+              </span>
+            </div>
+
+            <div class="flip-scene" id="flip-scene" title="Haz clic para girar la tarjeta">
+              <div class="flip-card" id="flip-card">
+                <div class="flip-face" id="flip-face-front"></div>
+                <div class="flip-face flip-face-back" id="flip-face-back"></div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-col items-center gap-2">
+              <button type="button" id="btn-flip-card" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-tecten-ink shadow-sm transition-colors">
+                <svg class="w-4 h-4 text-tecten-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Girar Tarjeta (Frente / Reverso)
+              </button>
+              <p class="text-[11px] text-slate-400">También puedes hacer clic directamente sobre la tarjeta para voltearla.</p>
+            </div>
+          </div>
+
+          <!-- Pie informativo del lienzo -->
+          <div class="mt-8 pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span class="font-mono">Exportación PNG en alta resolución (scale: 3 · 1680 × 960 px)</span>
+            <span class="font-mono text-slate-400">Proporción real 1.75 : 1 · Lista para compartir o imprenta</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Escenario oculto para exportación nítida sin deformación por viewport ni 3D -->
+  <div id="export-stage" aria-hidden="true"></div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-tecten-ink text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+      <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-tecten-blue shrink-0"></span>
+      <span id="toast-message">Listo</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LOGO_BASE = './logos/tecten-final/';
+
+      // Configuración de paletas de acento
+      const ACCENTS = {
+        blue: {
+          name: 'Azul TecTen',
+          main: '#0460FB',
+          darkBg: '#0349C4',
+          softLight: 'rgba(4, 96, 251, 0.08)',
+          softDark: 'rgba(4, 96, 251, 0.20)',
+          borderLight: 'rgba(4, 96, 251, 0.22)',
+          borderDark: 'rgba(96, 165, 250, 0.35)',
+          textOnDark: '#60A5FA',
+          textOnLight: '#0460FB',
+          splitGrad: 'linear-gradient(155deg, #0460FB 0%, #0245BA 100%)',
+          onAccentText: '#FFFFFF',
+          onAccentMuted: 'rgba(255, 255, 255, 0.78)',
+        },
+        cyan: {
+          name: 'Cian Eléctrico',
+          main: '#06B6D4',
+          darkBg: '#0891B2',
+          softLight: 'rgba(6, 182, 212, 0.10)',
+          softDark: 'rgba(6, 182, 212, 0.18)',
+          borderLight: 'rgba(6, 182, 212, 0.28)',
+          borderDark: 'rgba(34, 211, 238, 0.35)',
+          textOnDark: '#22D3EE',
+          textOnLight: '#0891B2',
+          splitGrad: 'linear-gradient(155deg, #0891B2 0%, #0E7490 100%)',
+          onAccentText: '#FFFFFF',
+          onAccentMuted: 'rgba(255, 255, 255, 0.82)',
+        },
+        matte: {
+          name: 'Negro Mate',
+          main: '#18181B',
+          darkBg: '#27272A',
+          softLight: 'rgba(24, 24, 27, 0.07)',
+          softDark: 'rgba(255, 255, 255, 0.09)',
+          borderLight: 'rgba(24, 24, 27, 0.18)',
+          borderDark: 'rgba(255, 255, 255, 0.22)',
+          textOnDark: '#E2E8F0',
+          textOnLight: '#18181B',
+          splitGrad: 'linear-gradient(155deg, #18181B 0%, #09090B 100%)',
+          onAccentText: '#FFFFFF',
+          onAccentMuted: 'rgba(255, 255, 255, 0.72)',
+        }
+      };
+
+      // Catálogo de íconos SVG minimalistas para elegir en los servicios
+      const ICON_CATALOG = [
+        {
+          id: 'camera',
+          label: 'Cámara',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.2"/></svg>`
+        },
+        {
+          id: 'cctv',
+          label: 'CCTV',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/></svg>`
+        },
+        {
+          id: 'wifi',
+          label: 'Wi-Fi',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>`
+        },
+        {
+          id: 'network',
+          label: 'Redes',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>`
+        },
+        {
+          id: 'fingerprint',
+          label: 'Huella',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>`
+        },
+        {
+          id: 'lock',
+          label: 'Acceso',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+        },
+        {
+          id: 'shield',
+          label: 'Seguridad',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`
+        },
+        {
+          id: 'monitor',
+          label: 'PC / Soporte',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>`
+        },
+        {
+          id: 'laptop',
+          label: 'Laptop',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>`
+        },
+        {
+          id: 'server',
+          label: 'Servidor',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`
+        },
+        {
+          id: 'wrench',
+          label: 'Soporte',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+        },
+        {
+          id: 'bell',
+          label: 'Alarmas',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`
+        },
+        {
+          id: 'plug',
+          label: 'Cableado',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`
+        },
+        {
+          id: 'cloud',
+          label: 'Nube',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`
+        },
+        {
+          id: 'zap',
+          label: 'Energía',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+        },
+        {
+          id: 'home',
+          label: 'Domótica',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
+        }
+      ];
+
+      function getIconSvg(iconId) {
+        const found = ICON_CATALOG.find(item => item.id === iconId);
+        return found ? found.svg : ICON_CATALOG[0].svg;
+      }
+
+      // Íconos de contacto
+      const CONTACT_ICONS = {
+        phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+        mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+        web: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+        pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
+      };
+
+      // Estado inicial por defecto
+      function getDefaultState() {
+        return {
+          template: 'minimal', // 'minimal' | 'tech' | 'split'
+          theme: 'light',      // 'light' | 'dark'
+          accent: 'blue',      // 'blue' | 'cyan' | 'matte'
+          viewMode: 'side',    // 'side' | '3d'
+          isFlipped: false,
+          autoLogo: true,
+          frontLogo: 'tecten-logo-final.png',
+          backLogo: 'tecten-icono-T-badge-azul.png',
+          splitLogoFilter: 'none', // 'none' | 'grayscale' | 'white'
+          qrEnabled: true,
+          qrPosition: 'front', // 'front' | 'back'
+          qrUrl: 'https://tecten.mx',
+          qrLabel: 'Escanea y cotiza',
+          badge: 'CCTV & TI',
+          backLabel: 'SERVICIOS',
+          slogan: 'Soluciones en Seguridad y TI',
+          subtitle: 'Instalación y Soporte Tecnológico',
+          phone: '+52 311 000 0000',
+          email: 'hola@tecten.mx',
+          web: 'tecten.mx',
+          location: 'Tepic y alrededores',
+          cta: 'Cotizaciones sin compromiso — ¡contáctanos!',
+          showServiceBoxes: true,
+          services: [
+            { text: 'Cámaras de seguridad', enabled: true, icon: 'camera' },
+            { text: 'Internet y Wi-Fi', enabled: true, icon: 'wifi' },
+            { text: 'Accesos y huella digital', enabled: true, icon: 'fingerprint' },
+            { text: 'Computadoras y soporte', enabled: true, icon: 'monitor' }
+          ]
+        };
+      }
+
+      let state = getDefaultState();
+      let activeIconPickerIdx = null;
+
+      // Utilidad para escapar HTML
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Determina si un archivo de logo es ícono/badge cuadrado o logotipo horizontal
+      function isSquareLogo(filename) {
+        return filename.includes('icono-T');
+      }
+
+      // Ajuste automático sugerido de logos según tema y plantilla
+      function applyAutoLogos() {
+        if (!state.autoLogo) return;
+
+        // Frente: en Split el panel izquierdo siempre es oscuro/color de marca
+        if (state.template === 'split') {
+          state.frontLogo = 'tecten-logo-final-oscuro.png';
+        } else if (state.theme === 'dark') {
+          state.frontLogo = 'tecten-logo-final-oscuro.png';
+        } else {
+          state.frontLogo = 'tecten-logo-final.png';
+        }
+
+        // Reverso: badge o ícono con buen contraste
+        if (state.theme === 'dark') {
+          state.backLogo = state.accent === 'matte'
+            ? 'tecten-icono-T-blanco.png'
+            : 'tecten-icono-T-badge-azul.png';
+        } else {
+          state.backLogo = state.accent === 'matte'
+            ? 'tecten-icono-T-badge-oscuro-blanco.png'
+            : 'tecten-icono-T-badge-azul.png';
+        }
+
+        document.getElementById('select-front-logo').value = state.frontLogo;
+        document.getElementById('select-back-logo').value = state.backLogo;
+      }
+
+      // Colores derivados según tema y acento
+      function getPalette() {
+        const ac = ACCENTS[state.accent];
+        const isDark = state.theme === 'dark';
+        return {
+          isDark,
+          ac,
+          bg: isDark ? '#111827' : '#FFFFFF',
+          bgSubtle: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC',
+          bgTechGrad: isDark
+            ? 'linear-gradient(135deg, #0B1120 0%, #151E32 100%)'
+            : 'linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%)',
+          textPrimary: isDark ? '#F8FAFC' : '#1E2430',
+          textSecondary: isDark ? '#94A3B8' : '#64748B',
+          textMuted: isDark ? '#64748B' : '#94A3B8',
+          divider: isDark ? 'rgba(255,255,255,0.10)' : '#E2E8F0',
+          cardBorder: isDark ? 'rgba(255,255,255,0.10)' : '#E2E8F0',
+          accentColor: isDark ? (state.accent === 'matte' ? '#E2E8F0' : ac.main) : ac.main,
+          accentText: isDark ? ac.textOnDark : ac.textOnLight,
+          accentSoft: isDark ? ac.softDark : ac.softLight,
+          accentBorder: isDark ? ac.borderDark : ac.borderLight,
+          barColor: isDark && state.accent === 'matte' ? '#64748B' : ac.main,
+          splitBg: ac.splitGrad
+        };
+      }
+
+      // Bloque QR reutilizable
+      function buildQRBlock(p, sizePx) {
+        const boxSize = sizePx || 68;
+        const labelHtml = state.qrLabel.trim()
+          ? `<div style="margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.02em;text-align:center;color:${p.textSecondary};max-width:${boxSize + 28}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(state.qrLabel)}</div>`
+          : '';
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
+            <div style="background:#FFFFFF;padding:5px;border-radius:8px;border:1px solid ${p.isDark ? 'rgba(255,255,255,0.16)' : '#E2E8F0'};box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+              <div class="qr-box" data-qr-slot="true" style="width:${boxSize}px;height:${boxSize}px;"></div>
+            </div>
+            ${labelHtml}
+          </div>
+        `;
+      }
+
+      // Renderizar lista de contactos
+      function buildContactsHTML(p, compact) {
+        const gap = compact ? '5px' : '6.5px';
+        const fontSize = compact ? '10.5px' : '11px';
+        const items = [
+          { icon: CONTACT_ICONS.phone, value: state.phone },
+          { icon: CONTACT_ICONS.mail, value: state.email },
+          { icon: CONTACT_ICONS.web, value: state.web }
+        ].filter(i => i.value.trim());
+
+        return `
+          <div style="display:flex;flex-direction:column;gap:${gap};">
+            ${items.map(item => `
+              <div style="display:flex;align-items:center;gap:7px;color:${p.textPrimary};">
+                <span style="color:${p.accentText};display:inline-flex;align-items:center;">${item.icon}</span>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:${fontSize};font-weight:500;letter-spacing:-0.01em;line-height:1.2;">${esc(item.value)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // CONSTRUCTOR DEL FRENTE (3 PLANTILLAS)
+      // =====================================================================
+      function buildFrontHTML() {
+        const p = getPalette();
+        const showQR = state.qrEnabled && state.qrPosition === 'front';
+        const logoSrc = LOGO_BASE + state.frontLogo;
+        const logoSquare = isSquareLogo(state.frontLogo);
+
+        // --- PLANTILLA 1: MINIMALISTA CORPORATIVO ---
+        if (state.template === 'minimal') {
+          const logoStyle = logoSquare
+            ? 'height:38px;width:38px;object-fit:contain;border-radius:7px;'
+            : 'height:32px;max-width:155px;object-fit:contain;object-position:left;';
+
+          return `
+            <div style="position:relative;width:100%;height:100%;background:${p.bg};color:${p.textPrimary};display:flex;flex-direction:column;font-family:'Inter',sans-serif;box-sizing:border-box;">
+              <!-- Barra de acento superior -->
+              <div style="height:5px;width:100%;background:${p.barColor};flex-shrink:0;"></div>
+
+              <div style="flex:1;padding:22px 26px 20px 26px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+                <!-- Encabezado: Logo + Badge -->
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                  <div style="display:flex;align-items:center;">
+                    <img src="${logoSrc}" alt="TecTen" style="${logoStyle}" />
+                  </div>
+                  ${state.badge.trim() ? `
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${p.accentText};background:${p.accentSoft};border:1px solid ${p.accentBorder};padding:3.5px 9px;border-radius:999px;white-space:nowrap;">
+                      ${esc(state.badge)}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <!-- Centro: Eslogan general -->
+                <div style="margin:6px 0;">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18.5px;line-height:1.18;letter-spacing:-0.02em;color:${p.textPrimary};">
+                    ${esc(state.slogan)}
+                  </div>
+                  ${state.subtitle.trim() ? `
+                    <div style="margin-top:4px;font-size:11.5px;font-weight:500;color:${p.textSecondary};line-height:1.3;">
+                      ${esc(state.subtitle)}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- Pie: Contactos + QR opcional -->
+                <div style="border-top:1px solid ${p.divider};padding-top:13px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;">
+                  ${buildContactsHTML(p, false)}
+                  ${showQR ? buildQRBlock(p, 64) : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // --- PLANTILLA 2: TECH MODERNO ---
+        if (state.template === 'tech') {
+          const logoStyle = logoSquare
+            ? 'height:38px;width:38px;object-fit:contain;border-radius:8px;'
+            : 'height:31px;max-width:150px;object-fit:contain;object-position:left;';
+
+          return `
+            <div style="position:relative;width:100%;height:100%;background:${p.bgTechGrad};color:${p.textPrimary};display:flex;font-family:'Inter',sans-serif;box-sizing:border-box;overflow:hidden;">
+              <!-- Franja lateral técnica -->
+              <div style="width:6px;height:100%;background:${p.barColor};flex-shrink:0;"></div>
+
+              <!-- Decoración geométrica sutil en esquina superior derecha -->
+              <div class="${p.isDark ? 'tech-dots-dark' : 'tech-dots-light'}" style="position:absolute;top:0;right:0;width:140px;height:110px;opacity:0.75;pointer-events:none;"></div>
+              <div style="position:absolute;top:14px;right:14px;width:18px;height:18px;border-top:2px solid ${p.barColor};border-right:2px solid ${p.barColor};opacity:0.45;pointer-events:none;"></div>
+              <div style="position:absolute;bottom:14px;right:14px;width:14px;height:14px;border-bottom:2px solid ${p.barColor};border-right:2px solid ${p.barColor};opacity:0.25;pointer-events:none;"></div>
+
+              <div style="position:relative;z-index:1;flex:1;padding:22px 26px 20px 24px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+                <!-- Encabezado -->
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                  <img src="${logoSrc}" alt="TecTen" style="${logoStyle}" />
+                  ${state.badge.trim() ? `
+                    <span style="display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;color:${p.accentText};background:${p.isDark ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.9)'};border:1px solid ${p.accentBorder};padding:4px 9px;border-radius:6px;white-space:nowrap;">
+                      <span style="width:5px;height:5px;border-radius:999px;background:${p.barColor};display:inline-block;"></span>
+                      ${esc(state.badge)}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <!-- Título con barra corta de acento -->
+                <div style="margin:4px 0;">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18.5px;line-height:1.16;letter-spacing:-0.02em;color:${p.textPrimary};">
+                    ${esc(state.slogan)}
+                  </div>
+                  ${state.subtitle.trim() ? `
+                    <div style="margin-top:4px;font-size:11px;font-weight:500;color:${p.textSecondary};">
+                      ${esc(state.subtitle)}
+                    </div>
+                  ` : ''}
+                  <div style="margin-top:9px;width:36px;height:3px;border-radius:999px;background:${p.barColor};"></div>
+                </div>
+
+                <!-- Bloque inferior de contactos + QR -->
+                <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;">
+                  <div style="background:${p.bgSubtle};border:1px solid ${p.divider};border-radius:10px;padding:10px 13px;flex:1;">
+                    ${buildContactsHTML(p, true)}
+                  </div>
+                  ${showQR ? buildQRBlock(p, 64) : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // --- PLANTILLA 3: BICOLOR / SPLIT ---
+        const activeSplitFilter = state.accent === 'blue' ? state.splitLogoFilter : 'none';
+        const cssLogoFilter = activeSplitFilter === 'grayscale'
+          ? 'filter:grayscale(100%) contrast(1.15);'
+          : activeSplitFilter === 'white'
+            ? 'filter:brightness(0) invert(1);'
+            : '';
+        const splitLogoStyle = logoSquare
+          ? `height:56px;width:56px;object-fit:contain;border-radius:11px;${cssLogoFilter}`
+          : `max-height:42px;max-width:142px;object-fit:contain;display:block;${cssLogoFilter}`;
+
+        return `
+          <div style="position:relative;width:100%;height:100%;background:${p.bg};color:${p.textPrimary};display:flex;font-family:'Inter',sans-serif;box-sizing:border-box;overflow:hidden;">
+            <!-- Panel Izquierdo de Color de Marca -->
+            <div style="width:37%;height:100%;background:${p.splitBg};padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;box-sizing:border-box;position:relative;flex-shrink:0;">
+              <div style="width:100%;display:flex;justify-content:center;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.14em;text-transform:uppercase;color:${p.ac.onAccentMuted};font-weight:600;">
+                  TECTEN.MX
+                </span>
+              </div>
+
+              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+                <img src="${logoSrc}" alt="TecTen" data-logo-filter="${activeSplitFilter}" style="${splitLogoStyle}" />
+              </div>
+
+              <div style="width:100%;display:flex;justify-content:center;">
+                ${state.badge.trim() ? `
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${p.ac.onAccentText};background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.26);padding:3.5px 9px;border-radius:999px;white-space:nowrap;">
+                    ${esc(state.badge)}
+                  </span>
+                ` : '<span></span>'}
+              </div>
+            </div>
+
+            <!-- Panel Derecho Limpio -->
+            <div style="flex:1;padding:22px 24px 20px 24px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+              <div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px;line-height:1.2;letter-spacing:-0.02em;color:${p.textPrimary};">
+                  ${esc(state.slogan)}
+                </div>
+                ${state.subtitle.trim() ? `
+                  <div style="margin-top:4px;font-size:11px;font-weight:500;color:${p.textSecondary};line-height:1.3;">
+                    ${esc(state.subtitle)}
+                  </div>
+                ` : ''}
+                <div style="margin-top:11px;width:30px;height:2.5px;border-radius:999px;background:${p.barColor};"></div>
+              </div>
+
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;">
+                ${buildContactsHTML(p, true)}
+                ${showQR ? buildQRBlock(p, 58) : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // CONSTRUCTOR DEL REVERSO (3 PLANTILLAS)
+      // =====================================================================
+      function buildBackHTML() {
+        const p = getPalette();
+        const showQR = state.qrEnabled && state.qrPosition === 'back';
+        const logoSrc = LOGO_BASE + state.backLogo;
+        const logoSquare = isSquareLogo(state.backLogo);
+        const activeServices = state.services
+          .map((s, idx) => ({ ...s, idx }))
+          .filter(s => s.enabled && s.text.trim());
+
+        const logoStyle = logoSquare
+          ? 'height:28px;width:28px;object-fit:contain;border-radius:6px;'
+          : 'height:22px;max-width:110px;object-fit:contain;object-position:left;';
+
+        // Estilos de cada tarjeta de servicio según plantilla y preferencia de recuadros
+        const serviceItemStyle = !state.showServiceBoxes
+          ? `background:transparent;border:none;padding:5px 2px;`
+          : state.template === 'tech'
+            ? `background:${p.bgSubtle};border:1px solid ${p.divider};border-left:2.5px solid ${p.barColor};border-radius:8px;padding:8px 10px;`
+            : state.template === 'split'
+              ? `background:${p.bgSubtle};border:1px solid ${p.divider};border-radius:8px;padding:8px 10px;`
+              : `background:${p.bgSubtle};border:1px solid ${p.divider};border-radius:9px;padding:8.5px 10.5px;`;
+
+        const gridCols = activeServices.length <= 1 ? '1fr' : '1fr 1fr';
+        const gridGap = state.showServiceBoxes ? '8px' : '10px 14px';
+        const servicesGridHTML = activeServices.length > 0
+          ? `
+            <div style="display:grid;grid-template-columns:${gridCols};gap:${gridGap};flex:1;align-content:center;">
+              ${activeServices.map(s => `
+                <div style="${serviceItemStyle}display:flex;align-items:center;gap:8px;box-sizing:border-box;">
+                  <span style="color:${p.accentText};display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:${p.accentSoft};flex-shrink:0;">
+                    ${getIconSvg(s.icon)}
+                  </span>
+                  <span style="font-size:${showQR ? '10.2px' : '11px'};font-weight:600;color:${p.textPrimary};line-height:1.22;">
+                    ${esc(s.text)}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          `
+          : `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;color:${p.textMuted};">Activa al menos un servicio en el panel izquierdo</div>`;
+
+        // Encabezado del reverso según plantilla
+        const isSplit = state.template === 'split';
+        const isTech = state.template === 'tech';
+        const bgStyle = isTech ? p.bgTechGrad : p.bg;
+
+        return `
+          <div style="position:relative;width:100%;height:100%;background:${bgStyle};color:${p.textPrimary};display:flex;flex-direction:column;font-family:'Inter',sans-serif;box-sizing:border-box;overflow:hidden;">
+            ${state.template === 'minimal' ? `<div style="height:5px;width:100%;background:${p.barColor};flex-shrink:0;"></div>` : ''}
+            ${isTech ? `<div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:${p.barColor};"></div>` : ''}
+            ${isSplit ? `
+              <!-- Banda superior de marca en Split -->
+              <div style="background:${p.splitBg};padding:11px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <img src="${logoSrc}" alt="TecTen" style="${logoStyle}" />
+                  ${state.backLabel.trim() ? `
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:${p.ac.onAccentText};">
+                      ${esc(state.backLabel)}
+                    </span>
+                  ` : ''}
+                </div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:${p.ac.onAccentMuted};letter-spacing:0.06em;">
+                  ${esc(state.badge)}
+                </span>
+              </div>
+            ` : ''}
+
+            <div style="flex:1;padding:${isSplit ? '14px 24px 15px 24px' : (isTech ? '18px 24px 16px 26px' : '18px 24px 16px 24px')};display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+              ${!isSplit ? `
+                <!-- Encabezado Minimal / Tech -->
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <img src="${logoSrc}" alt="TecTen" style="${logoStyle}" />
+                    ${state.backLabel.trim() ? `
+                      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:${p.accentText};">
+                        ${isTech ? '// ' : ''}${esc(state.backLabel)}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <div style="height:1px;flex:1;background:${p.divider};margin-left:8px;"></div>
+                </div>
+              ` : ''}
+
+              <!-- Cuerpo: Cuadrícula 2x2 de servicios + QR opcional -->
+              <div style="display:flex;align-items:center;gap:14px;margin:8px 0;flex:1;">
+                ${servicesGridHTML}
+                ${showQR ? buildQRBlock(p, 68) : ''}
+              </div>
+
+              <!-- CTA Centrada -->
+              ${state.cta.trim() ? `
+                <div style="text-align:center;margin-bottom:8px;${isTech ? `background:${p.accentSoft};border:1px solid ${p.accentBorder};border-radius:7px;padding:5px 10px;` : ''}">
+                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;color:${p.accentText};letter-spacing:-0.01em;">
+                    ${esc(state.cta)}
+                  </span>
+                </div>
+              ` : ''}
+
+              <!-- Pie de tarjeta -->
+              <div style="border-top:1px solid ${p.divider};padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div style="display:flex;align-items:center;gap:5px;color:${p.textSecondary};font-size:10px;font-weight:500;">
+                  <span style="color:${p.accentText};display:inline-flex;">${CONTACT_ICONS.pin}</span>
+                  <span>${esc(state.location)}</span>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${p.textPrimary};">
+                  ${esc(state.web)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Genera los códigos QR reales en todos los contenedores activos
+      function populateQRCodes(rootEl) {
+        if (!state.qrEnabled || typeof QRCode === 'undefined') return;
+        const slots = rootEl.querySelectorAll('[data-qr-slot="true"]');
+        const url = state.qrUrl.trim() || 'https://tecten.mx';
+
+        slots.forEach(slot => {
+          slot.innerHTML = '';
+          try {
+            new QRCode(slot, {
+              text: url,
+              width: 160,
+              height: 160,
+              colorDark: '#111827',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (e) {
+            slot.innerHTML = '<div style="font-size:8px;color:#64748b;text-align:center;padding:8px;">QR</div>';
+          }
+        });
+      }
+
+      // Escala proporcional exacta (560x320 -> ancho real del contenedor)
+      function syncCardScales() {
+        document.querySelectorAll('.card-fixed-stage').forEach(stage => {
+          const parent = stage.parentElement;
+          if (!parent || !parent.clientWidth) return;
+          const scale = parent.clientWidth / 560;
+          stage.style.transform = `scale(${scale})`;
+        });
+      }
+
+      // Renderiza todas las vistas activas
+      function renderAll() {
+        const frontHTML = `<div class="card-fixed-stage">${buildFrontHTML()}</div>`;
+        const backHTML = `<div class="card-fixed-stage">${buildBackHTML()}</div>`;
+
+        // Vista Lado a Lado
+        const frontShell = document.getElementById('preview-front-shell');
+        const backShell = document.getElementById('preview-back-shell');
+        frontShell.innerHTML = frontHTML;
+        backShell.innerHTML = backHTML;
+
+        // Vista 3D
+        const faceFront = document.getElementById('flip-face-front');
+        const faceBack = document.getElementById('flip-face-back');
+        faceFront.innerHTML = frontHTML;
+        faceBack.innerHTML = backHTML;
+
+        // Poblar QR en ambos contenedores
+        populateQRCodes(frontShell);
+        populateQRCodes(backShell);
+        populateQRCodes(faceFront);
+        populateQRCodes(faceBack);
+
+        updateUIControlsState();
+        syncCardScales();
+      }
+
+      // Sincroniza estilos activos de los botones del panel
+      function updateUIControlsState() {
+        // Plantillas
+        document.querySelectorAll('.tpl-btn').forEach(btn => {
+          const active = btn.dataset.template === state.template;
+          btn.className = active
+            ? 'tpl-btn group text-left p-2.5 rounded-xl border-2 border-tecten-blue bg-blue-50/50 transition-all'
+            : 'tpl-btn group text-left p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
+        });
+
+        // Tema Claro / Oscuro
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const active = btn.dataset.theme === state.theme;
+          btn.className = active
+            ? 'theme-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 bg-white text-tecten-ink shadow-sm transition-all'
+            : 'theme-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 text-slate-500 hover:text-tecten-ink transition-all';
+        });
+
+        // Acentos
+        document.querySelectorAll('.accent-btn').forEach(btn => {
+          const active = btn.dataset.accent === state.accent;
+          btn.className = active
+            ? 'accent-btn flex items-center gap-2 p-2 rounded-xl border-2 border-tecten-blue bg-blue-50/40 text-left transition-all'
+            : 'accent-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all';
+        });
+
+        // QR toggle
+        const qrBtn = document.getElementById('qr-toggle-btn');
+        const qrKnob = document.getElementById('qr-toggle-knob');
+        const qrBody = document.getElementById('qr-controls-body');
+        qrBtn.setAttribute('aria-checked', String(state.qrEnabled));
+        qrBtn.classList.toggle('bg-tecten-blue', state.qrEnabled);
+        qrBtn.classList.toggle('bg-slate-300', !state.qrEnabled);
+        qrKnob.classList.toggle('translate-x-5', state.qrEnabled);
+        qrKnob.classList.toggle('translate-x-0', !state.qrEnabled);
+        qrBody.classList.toggle('opacity-45', !state.qrEnabled);
+        qrBody.classList.toggle('pointer-events-none', !state.qrEnabled);
+
+        // QR posición
+        document.querySelectorAll('.qr-pos-btn').forEach(btn => {
+          const active = btn.dataset.qrPos === state.qrPosition;
+          btn.className = active
+            ? 'qr-pos-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white text-tecten-ink shadow-sm transition-all'
+            : 'qr-pos-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-tecten-ink transition-all';
+        });
+
+        // Vista Lado a Lado vs 3D
+        const sideBtn = document.getElementById('view-side-btn');
+        const d3Btn = document.getElementById('view-3d-btn');
+        const sideContainer = document.getElementById('view-side-container');
+        const d3Container = document.getElementById('view-3d-container');
+
+        if (state.viewMode === 'side') {
+          sideBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-tecten-ink shadow-sm flex items-center gap-1.5 transition-all';
+          d3Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-tecten-ink flex items-center gap-1.5 transition-all';
+          sideContainer.classList.remove('hidden');
+          d3Container.classList.add('hidden');
+        } else {
+          d3Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-tecten-ink shadow-sm flex items-center gap-1.5 transition-all';
+          sideBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-tecten-ink flex items-center gap-1.5 transition-all';
+          d3Container.classList.remove('hidden');
+          sideContainer.classList.add('hidden');
+        }
+
+        // Estado 3D Flip
+        const flipCard = document.getElementById('flip-card');
+        const flipBadge = document.getElementById('flip-status-badge');
+        flipCard.classList.toggle('is-flipped', state.isFlipped);
+        flipBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-tecten-blue"></span> Mostrando: ${state.isFlipped ? 'REVERSO' : 'FRENTE'}`;
+
+        // Mostrar opción secundaria de filtro solo en Split + Azul TecTen
+        const splitFilterWrap = document.getElementById('split-filter-wrap');
+        if (splitFilterWrap) {
+          const showSplitFilter = state.template === 'split' && state.accent === 'blue';
+          splitFilterWrap.classList.toggle('hidden', !showSplitFilter);
+        }
+        document.querySelectorAll('.split-filter-btn').forEach(btn => {
+          const active = btn.dataset.splitFilter === state.splitLogoFilter;
+          btn.className = active
+            ? 'split-filter-btn py-1.5 px-2 rounded-md text-[11px] font-semibold bg-white text-tecten-ink shadow-sm transition-all'
+            : 'split-filter-btn py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-500 hover:text-tecten-ink transition-all';
+        });
+
+        // Actualizar botones de íconos de cada servicio
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById(`srv-icon-btn-${i}`);
+          if (btn) {
+            btn.innerHTML = getIconSvg(state.services[i].icon);
+            const isSelected = activeIconPickerIdx === i;
+            btn.classList.toggle('border-tecten-blue', isSelected);
+            btn.classList.toggle('bg-blue-50', isSelected);
+            btn.classList.toggle('ring-2', isSelected);
+            btn.classList.toggle('ring-blue-200', isSelected);
+          }
+        }
+      }
+
+      // Renderiza el menú visual de selección de íconos para un servicio
+      function openIconPicker(srvIdx) {
+        const drawer = document.getElementById('icon-picker-drawer');
+        if (activeIconPickerIdx === srvIdx && !drawer.classList.contains('hidden')) {
+          closeIconPicker();
+          return;
+        }
+        activeIconPickerIdx = srvIdx;
+        const title = document.getElementById('icon-picker-title');
+        const grid = document.getElementById('icon-picker-grid');
+        const srvName = state.services[srvIdx].text.trim() || `Servicio ${srvIdx + 1}`;
+        title.textContent = `Ícono para: ${srvName}`;
+
+        grid.innerHTML = ICON_CATALOG.map(item => {
+          const active = state.services[srvIdx].icon === item.id;
+          return `
+            <button type="button" data-pick-icon="${item.id}" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg border text-center transition-all ${
+              active
+                ? 'border-tecten-blue bg-blue-50 text-tecten-blue font-semibold'
+                : 'border-slate-200 bg-white hover:border-slate-300 text-slate-600 hover:text-tecten-ink'
+            }">
+              ${item.svg}
+              <span class="text-[9.5px] leading-none truncate w-full">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-pick-icon]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.services[srvIdx].icon = btn.dataset.pickIcon;
+            closeIconPicker();
+            renderAll();
+          });
+        });
+
+        drawer.classList.remove('hidden');
+        updateUIControlsState();
+      }
+
+      function closeIconPicker() {
+        activeIconPickerIdx = null;
+        document.getElementById('icon-picker-drawer').classList.add('hidden');
+        updateUIControlsState();
+      }
+
+      // =====================================================================
+      // EXPORTACIÓN A PNG EN ALTA RESOLUCIÓN (scale: 3 · 1680 x 960 px)
+      // =====================================================================
+      async function exportCardSide(side) {
+        if (typeof html2canvas === 'undefined') {
+          showToast('No se pudo cargar html2canvas. Verifica tu conexión.', '#EF4444');
+          return false;
+        }
+
+        const stage = document.getElementById('export-stage');
+        stage.innerHTML = '';
+
+        const wrapper = document.createElement('div');
+        wrapper.style.width = '560px';
+        wrapper.style.height = '320px';
+        wrapper.style.borderRadius = '14px';
+        wrapper.style.overflow = 'hidden';
+        wrapper.style.background = 'transparent';
+        wrapper.innerHTML = side === 'front' ? buildFrontHTML() : buildBackHTML();
+
+        stage.appendChild(wrapper);
+        populateQRCodes(wrapper);
+
+        // Esperar a que las imágenes y QR canvas estén completamente pintados
+        const imgs = Array.from(wrapper.querySelectorAll('img'));
+        await Promise.all(imgs.map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(res => {
+            img.onload = res;
+            img.onerror = res;
+          });
+        }));
+
+        // Hornear filtro del logo (escala de grises o blanco) en canvas para exportación PNG fiel
+        imgs.forEach(img => {
+          const mode = img.dataset.logoFilter;
+          if ((mode === 'grayscale' || mode === 'white') && img.naturalWidth > 0) {
+            try {
+              const c = document.createElement('canvas');
+              c.width = img.naturalWidth;
+              c.height = img.naturalHeight;
+              const ctx = c.getContext('2d');
+              ctx.filter = mode === 'white'
+                ? 'brightness(0) invert(1)'
+                : 'grayscale(100%) contrast(1.15)';
+              ctx.drawImage(img, 0, 0);
+              img.src = c.toDataURL('image/png');
+              img.style.filter = 'none';
+            } catch (e) { /* fallback CSS */ }
+          }
+        });
+
+        await new Promise(res => setTimeout(res, 80));
+
+        try {
+          const canvas = await html2canvas(wrapper, {
+            scale: 3,
+            backgroundColor: null,
+            useCORS: true,
+            allowTaint: false,
+            logging: false,
+            width: 560,
+            height: 320
+          });
+
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          const suffix = side === 'front' ? 'frente' : 'reverso';
+          link.download = `tecten-tarjeta-${suffix}-${state.template}-${state.theme}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          stage.innerHTML = '';
+          return true;
+        } catch (err) {
+          console.error('Error al exportar tarjeta:', err);
+          stage.innerHTML = '';
+          showToast('Si abriste el archivo con file://, ábrelo desde un servidor local para exportar PNG.', '#F59E0B');
+          return false;
+        }
+      }
+
+      async function handleExport(mode) {
+        const buttons = [
+          document.getElementById('btn-export-front'),
+          document.getElementById('btn-export-back'),
+          document.getElementById('btn-export-both')
+        ];
+        buttons.forEach(b => b.disabled = true);
+
+        try {
+          if (mode === 'front') {
+            showToast('Generando PNG del Frente en alta resolución...', '#0460FB');
+            const ok = await exportCardSide('front');
+            if (ok) showToast('Frente descargado (1680 × 960 px)', '#10B981');
+          } else if (mode === 'back') {
+            showToast('Generando PNG del Reverso en alta resolución...', '#0460FB');
+            const ok = await exportCardSide('back');
+            if (ok) showToast('Reverso descargado (1680 × 960 px)', '#10B981');
+          } else {
+            showToast('Generando Frente y Reverso en alta resolución...', '#0460FB');
+            const ok1 = await exportCardSide('front');
+            if (ok1) {
+              await new Promise(res => setTimeout(res, 350));
+              const ok2 = await exportCardSide('back');
+              if (ok2) showToast('Frente y Reverso descargados correctamente', '#10B981');
+            }
+          }
+        } finally {
+          buttons.forEach(b => b.disabled = false);
+        }
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(message, dotColor) {
+        const toast = document.getElementById('toast');
+        const msg = document.getElementById('toast-message');
+        const dot = document.getElementById('toast-dot');
+        msg.textContent = message;
+        dot.style.background = dotColor || '#0460FB';
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS
+      // =====================================================================
+
+      // Plantillas
+      document.querySelectorAll('.tpl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.template = btn.dataset.template;
+          applyAutoLogos();
+          renderAll();
+        });
+      });
+
+      // Tema
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          applyAutoLogos();
+          renderAll();
+        });
+      });
+
+      // Acento
+      document.querySelectorAll('.accent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.accent = btn.dataset.accent;
+          applyAutoLogos();
+          renderAll();
+        });
+      });
+
+      // Logos manuales y ajuste auto
+      document.getElementById('auto-logo-toggle').addEventListener('change', (e) => {
+        state.autoLogo = e.target.checked;
+        if (state.autoLogo) {
+          applyAutoLogos();
+          renderAll();
+        }
+      });
+
+      document.getElementById('select-front-logo').addEventListener('change', (e) => {
+        state.frontLogo = e.target.value;
+        state.autoLogo = false;
+        document.getElementById('auto-logo-toggle').checked = false;
+        renderAll();
+      });
+
+      document.getElementById('select-back-logo').addEventListener('change', (e) => {
+        state.backLogo = e.target.value;
+        state.autoLogo = false;
+        document.getElementById('auto-logo-toggle').checked = false;
+        renderAll();
+      });
+
+      document.querySelectorAll('.split-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.splitLogoFilter = btn.dataset.splitFilter;
+          renderAll();
+        });
+      });
+
+      // QR controles
+      document.getElementById('qr-toggle-btn').addEventListener('click', () => {
+        state.qrEnabled = !state.qrEnabled;
+        renderAll();
+      });
+
+      document.querySelectorAll('.qr-pos-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.qrPosition = btn.dataset.qrPos;
+          renderAll();
+        });
+      });
+
+      document.getElementById('input-qr-url').addEventListener('input', (e) => {
+        state.qrUrl = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('input-qr-label').addEventListener('input', (e) => {
+        state.qrLabel = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('qr-preset-web').addEventListener('click', () => {
+        const cleanWeb = (state.web || 'tecten.mx').replace(/^https?:\/\//i, '');
+        state.qrUrl = 'https://' + cleanWeb;
+        document.getElementById('input-qr-url').value = state.qrUrl;
+        renderAll();
+      });
+
+      document.getElementById('qr-preset-wa').addEventListener('click', () => {
+        const digits = (state.phone || '523110000000').replace(/\D/g, '') || '523110000000';
+        state.qrUrl = 'https://wa.me/' + digits;
+        document.getElementById('input-qr-url').value = state.qrUrl;
+        renderAll();
+      });
+
+      // Inputs de texto en tiempo real
+      const textBindings = [
+        ['input-badge', 'badge'],
+        ['input-back-label', 'backLabel'],
+        ['input-slogan', 'slogan'],
+        ['input-subtitle', 'subtitle'],
+        ['input-phone', 'phone'],
+        ['input-email', 'email'],
+        ['input-web', 'web'],
+        ['input-location', 'location'],
+        ['input-cta', 'cta']
+      ];
+
+      textBindings.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          renderAll();
+        });
+      });
+
+      // Servicios (checkbox + texto + ícono + recuadros)
+      document.getElementById('srv-boxes-toggle').addEventListener('change', (e) => {
+        state.showServiceBoxes = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById('icon-picker-close').addEventListener('click', closeIconPicker);
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`srv-check-${i}`).addEventListener('change', (e) => {
+          state.services[i].enabled = e.target.checked;
+          renderAll();
+        });
+        document.getElementById(`srv-text-${i}`).addEventListener('input', (e) => {
+          state.services[i].text = e.target.value;
+          renderAll();
+        });
+        document.getElementById(`srv-icon-btn-${i}`).addEventListener('click', () => {
+          openIconPicker(i);
+        });
+      }
+
+      // Cambio de vista Lado a Lado / 3D
+      document.getElementById('view-side-btn').addEventListener('click', () => {
+        state.viewMode = 'side';
+        updateUIControlsState();
+        syncCardScales();
+      });
+
+      document.getElementById('view-3d-btn').addEventListener('click', () => {
+        state.viewMode = '3d';
+        updateUIControlsState();
+        syncCardScales();
+      });
+
+      // Mantener escala exacta al redimensionar pantalla
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncCardScales());
+        ro.observe(document.getElementById('preview-front-shell'));
+        ro.observe(document.getElementById('flip-scene'));
+      }
+      window.addEventListener('resize', syncCardScales);
+
+      // Girar tarjeta 3D
+      const toggleFlip = () => {
+        state.isFlipped = !state.isFlipped;
+        updateUIControlsState();
+      };
+      document.getElementById('flip-scene').addEventListener('click', toggleFlip);
+      document.getElementById('btn-flip-card').addEventListener('click', toggleFlip);
+
+      // Botones de exportación
+      document.getElementById('btn-export-front').addEventListener('click', () => handleExport('front'));
+      document.getElementById('btn-export-back').addEventListener('click', () => handleExport('back'));
+      document.getElementById('btn-export-both').addEventListener('click', () => handleExport('both'));
+
+      // Restablecer todo
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        state = getDefaultState();
+        document.getElementById('auto-logo-toggle').checked = state.autoLogo;
+        document.getElementById('select-front-logo').value = state.frontLogo;
+        document.getElementById('select-back-logo').value = state.backLogo;
+        document.getElementById('input-qr-url').value = state.qrUrl;
+        document.getElementById('input-qr-label').value = state.qrLabel;
+        textBindings.forEach(([id, key]) => {
+          document.getElementById(id).value = state[key];
+        });
+        document.getElementById('srv-boxes-toggle').checked = state.showServiceBoxes;
+        closeIconPicker();
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(`srv-check-${i}`).checked = state.services[i].enabled;
+          document.getElementById(`srv-text-${i}`).value = state.services[i].text;
+        }
+        renderAll();
+        showToast('Diseño restablecido a valores iniciales', '#0460FB');
+      });
+
+      // Render inicial
+      applyAutoLogos();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
