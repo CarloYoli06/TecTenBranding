@@ -36,7 +36,7 @@
 
   <!-- Librerías externas vía CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 
   <style>
     /* Superficie de trabajo sutil en el área de previsualización */
@@ -1513,9 +1513,42 @@
       // =====================================================================
       // EXPORTACIÓN A PNG EN ALTA RESOLUCIÓN (scale: 3 · 1680 x 960 px)
       // =====================================================================
+      // Incrusta las fuentes de Google (solo latin / latin-ext) como data URLs para
+      // que el PNG use Inter, JetBrains Mono y Plus Jakarta Sans. Se calcula una vez.
+      let fontEmbedCSSPromise = null;
+      function getFontEmbedCSS() {
+        if (fontEmbedCSSPromise) return fontEmbedCSSPromise;
+        fontEmbedCSSPromise = (async () => {
+          try {
+            const link = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+            if (!link) return '';
+            const css = await (await fetch(link.href)).text();
+            const blocks = css.match(/\/\*\s*(latin|latin-ext)\s*\*\/\s*@font-face\s*{[^}]*}/g) || [];
+            const toDataURL = async (url) => {
+              const blob = await (await fetch(url)).blob();
+              return new Promise(res => {
+                const r = new FileReader();
+                r.onload = () => res(r.result);
+                r.readAsDataURL(blob);
+              });
+            };
+            const inlined = await Promise.all(blocks.map(async (block) => {
+              const m = block.match(/url\((https:[^)]+)\)/);
+              return m ? block.replace(m[1], await toDataURL(m[1])) : block;
+            }));
+            return inlined.join('\n');
+          } catch (e) {
+            console.warn('No se pudieron incrustar las fuentes:', e);
+            fontEmbedCSSPromise = null;
+            return '';
+          }
+        })();
+        return fontEmbedCSSPromise;
+      }
+
       async function exportCardSide(side) {
-        if (typeof html2canvas === 'undefined') {
-          showToast('No se pudo cargar html2canvas. Verifica tu conexión.', '#EF4444');
+        if (typeof htmlToImage === 'undefined') {
+          showToast('No se pudo cargar html-to-image. Verifica tu conexión.', '#EF4444');
           return false;
         }
 
@@ -1565,17 +1598,15 @@
         await new Promise(res => setTimeout(res, 80));
 
         try {
-          const canvas = await html2canvas(wrapper, {
-            scale: 3,
-            backgroundColor: null,
-            useCORS: true,
-            allowTaint: false,
-            logging: false,
+          // html-to-image deja que el navegador haga el layout (SVG foreignObject),
+          // así el PNG queda igual que la vista previa. html2canvas desalineaba el texto.
+          const dataUrl = await htmlToImage.toPng(wrapper, {
+            pixelRatio: 3,
             width: 560,
-            height: 320
+            height: 320,
+            backgroundColor: null,
+            fontEmbedCSS: await getFontEmbedCSS()
           });
-
-          const dataUrl = canvas.toDataURL('image/png');
           const link = document.createElement('a');
           const suffix = side === 'front' ? 'frente' : 'reverso';
           link.download = `tecten-tarjeta-${suffix}-${state.template}-${state.theme}.png`;
