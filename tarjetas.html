@@ -438,6 +438,18 @@
             Editor de Textos en Tiempo Real
           </h2>
 
+          <div class="pb-3.5 border-b border-slate-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="input-font-scale" class="text-[11px] font-semibold text-slate-500">Tamaño de letra</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="font-scale-down" class="px-2 h-7 rounded-md border border-slate-200 bg-white hover:border-tecten-blue text-[11px] font-bold text-tecten-ink">A−</button>
+                <span id="font-scale-value" class="font-mono text-[11px] font-semibold text-tecten-blue w-10 text-center">100%</span>
+                <button type="button" id="font-scale-up" class="px-2 h-7 rounded-md border border-slate-200 bg-white hover:border-tecten-blue text-[11px] font-bold text-tecten-ink">A+</button>
+              </div>
+            </div>
+            <input id="input-font-scale" type="range" min="70" max="150" step="5" value="100" class="w-full accent-[#0460FB] cursor-pointer" />
+          </div>
+
           <div class="space-y-2.5">
             <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Frente de la Tarjeta</p>
 
@@ -836,7 +848,7 @@
         phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
         mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
         web: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-        facebook: `<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;flex-shrink:0"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>`,
+        facebook: `<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;flex-shrink:0"><path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM10.438 22v-7.11h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33V22z"/></svg>`,
         pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
       };
 
@@ -856,6 +868,7 @@
           qrPosition: 'front', // 'front' | 'back'
           qrUrl: 'https://tecten.mx',
           qrLabel: 'Escanea y cotiza',
+          fontScale: 100, // % aplicado a todos los textos de la tarjeta
           badge: 'CCTV & TI',
           backLabel: 'SERVICIOS',
           slogan: 'Soluciones en Seguridad y TI',
@@ -1311,10 +1324,17 @@
         });
       }
 
+      // Escala todos los font-size (px) de la tarjeta según state.fontScale
+      function scaleFonts(html) {
+        const k = (state.fontScale || 100) / 100;
+        if (k === 1) return html;
+        return html.replace(/font-size:\s*([\d.]+)px/g, (_, n) => `font-size:${(parseFloat(n) * k).toFixed(2)}px`);
+      }
+
       // Renderiza todas las vistas activas
       function renderAll() {
-        const frontHTML = `<div class="card-fixed-stage">${buildFrontHTML()}</div>`;
-        const backHTML = `<div class="card-fixed-stage">${buildBackHTML()}</div>`;
+        const frontHTML = `<div class="card-fixed-stage">${scaleFonts(buildFrontHTML())}</div>`;
+        const backHTML = `<div class="card-fixed-stage">${scaleFonts(buildBackHTML())}</div>`;
 
         // Vista Lado a Lado
         const frontShell = document.getElementById('preview-front-shell');
@@ -1508,7 +1528,7 @@
         wrapper.style.borderRadius = '14px';
         wrapper.style.overflow = 'hidden';
         wrapper.style.background = 'transparent';
-        wrapper.innerHTML = side === 'front' ? buildFrontHTML() : buildBackHTML();
+        wrapper.innerHTML = scaleFonts(side === 'front' ? buildFrontHTML() : buildBackHTML());
 
         stage.appendChild(wrapper);
         populateQRCodes(wrapper);
@@ -1705,6 +1725,17 @@
         renderAll();
       });
 
+      // Tamaño de letra (slider + botones A− / A+)
+      function setFontScale(v) {
+        state.fontScale = Math.min(150, Math.max(70, v));
+        document.getElementById('input-font-scale').value = state.fontScale;
+        document.getElementById('font-scale-value').textContent = state.fontScale + '%';
+        renderAll();
+      }
+      document.getElementById('input-font-scale').addEventListener('input', (e) => setFontScale(parseInt(e.target.value, 10)));
+      document.getElementById('font-scale-down').addEventListener('click', () => setFontScale(state.fontScale - 5));
+      document.getElementById('font-scale-up').addEventListener('click', () => setFontScale(state.fontScale + 5));
+
       document.getElementById('qr-preset-web').addEventListener('click', () => {
         const cleanWeb = (state.web || 'tecten.mx').replace(/^https?:\/\//i, '');
         state.qrUrl = 'https://' + cleanWeb;
@@ -1842,6 +1873,8 @@
         document.getElementById('select-back-logo').value = state.backLogo;
         document.getElementById('input-qr-url').value = state.qrUrl;
         document.getElementById('input-qr-label').value = state.qrLabel;
+        document.getElementById('input-font-scale').value = state.fontScale;
+        document.getElementById('font-scale-value').textContent = state.fontScale + '%';
         document.getElementById('input-fb-name').value = state.fbName;
         document.getElementById('input-fb-url').value = state.fbUrl;
         textBindings.forEach(([id, key]) => {
