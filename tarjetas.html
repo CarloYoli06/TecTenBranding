@@ -57,7 +57,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1.75 / 1;
-      border-radius: 14px;
+      border-radius: 0; /* tarjetas con esquinas rectas */
       overflow: hidden;
       box-shadow:
         0 20px 40px -15px rgba(15, 23, 42, 0.16),
@@ -105,7 +105,7 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 14px;
+      border-radius: 0;
       overflow: hidden;
       box-shadow:
         0 24px 48px -12px rgba(15, 23, 42, 0.22),
@@ -1558,7 +1558,7 @@
         const wrapper = document.createElement('div');
         wrapper.style.width = '560px';
         wrapper.style.height = '320px';
-        wrapper.style.borderRadius = '14px';
+        wrapper.style.borderRadius = '0';
         wrapper.style.overflow = 'hidden';
         wrapper.style.background = 'transparent';
         wrapper.innerHTML = scaleFonts(side === 'front' ? buildFrontHTML() : buildBackHTML());
